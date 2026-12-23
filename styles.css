@@ -1,0 +1,1139 @@
+:root {
+      /* Tema Papan Default: Hitam Putih */
+      --sq-light: #FFFFFF;
+      --sq-dark: #1F242D;
+
+      /* Palet 3D Comic Klasik */
+      --bg-cream: #F6EFE2;
+      --card-cream: #FFFDF7;
+      --comic-red: #D92B2B;
+      --comic-yellow: #F5B82E;
+      --ink-black: #141414;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(20, 20, 20, 0.03) 0px,
+          rgba(20, 20, 20, 0.03) 1px,
+          transparent 1px,
+          transparent 24px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(20, 20, 20, 0.025) 0px,
+          rgba(20, 20, 20, 0.025) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+      color: var(--ink-black);
+    }
+
+    /* Container Utama Terkunci 100dvh */
+    .app-shell {
+      width: 100%;
+      max-width: 500px;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 auto;
+      padding: 10px 14px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    body.in-game-lock .app-shell {
+      padding: 3px 6px 4px 6px;
+      justify-content: space-between;
+    }
+
+    /* Tipografi Judul Bangers 3D */
+    .comic-hero-title {
+      font-family: 'Bangers', cursive;
+      color: var(--comic-yellow);
+      -webkit-text-stroke: 2.4px var(--ink-black);
+      text-shadow:
+        4px 4px 0 var(--comic-red),
+        7px 7px 0 var(--ink-black);
+      letter-spacing: 3px;
+      margin: 0;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .comic-hero-sub {
+      font-family: 'Bangers', cursive;
+      color: var(--card-cream);
+      -webkit-text-stroke: 1.3px var(--ink-black);
+      text-shadow: 2.5px 2.5px 0 var(--ink-black);
+      letter-spacing: 1.8px;
+      text-align: center;
+      margin: 4px 0 0 0;
+    }
+
+    .creator-badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .creator-badge {
+      display: inline-block;
+      background-color: var(--comic-red);
+      color: var(--card-cream);
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      text-transform: lowercase;
+      padding: 3px 14px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      text-shadow: 1.5px 1.5px 0 var(--ink-black);
+    }
+
+    /* Kartu Panel Komik */
+    .comic-card {
+      background: var(--card-cream);
+      border: 4px solid var(--ink-black);
+      border-radius: 16px;
+      box-shadow: 7px 7px 0 var(--ink-black);
+      padding: 14px 16px;
+      margin-bottom: 0;
+    }
+
+    /* Tombol Blok 3D Komik */
+    .comic-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 1.25rem;
+      letter-spacing: 1.3px;
+      color: var(--ink-black);
+      background: var(--bg-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 11px;
+      box-shadow: 0 4px 0 var(--ink-black);
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink-black);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(35%);
+    }
+
+    .btn-block {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-lg {
+      font-size: 1.42rem;
+      padding: 11px 16px;
+    }
+
+    .btn-xs {
+      font-size: 0.88rem;
+      padding: 5px 9px;
+      border-width: 2.5px;
+      border-radius: 8px;
+      box-shadow: 0 3px 0 var(--ink-black);
+    }
+
+    .btn-xs:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink-black);
+    }
+
+    .btn-primary {
+      background-color: var(--comic-red);
+      color: var(--card-cream);
+    }
+
+    .btn-secondary {
+      background-color: var(--comic-yellow);
+      color: var(--ink-black);
+    }
+
+    .btn-neutral {
+      background-color: var(--bg-cream);
+      color: var(--ink-black);
+    }
+
+    .btn-ink {
+      background-color: var(--ink-black);
+      color: var(--comic-yellow);
+    }
+
+    /* Form Input Komik */
+    .comic-label {
+      display: block;
+      font-family: 'Bangers', cursive;
+      font-size: 1.06rem;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      color: var(--ink-black);
+    }
+
+    .comic-input {
+      width: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 9px 12px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .comic-input:focus {
+      background: #FFF9E6;
+      border-color: var(--comic-red);
+    }
+
+    /* Pemilih Peraturan Catur (Catur, Dambas, Checkers) */
+    .rule-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .rule-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 0.98rem;
+      letter-spacing: 0.8px;
+      padding: 8px 4px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--ink-black);
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+
+    .rule-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink-black);
+    }
+
+    .rule-btn.active-rule {
+      background: var(--comic-yellow);
+      color: var(--ink-black);
+      box-shadow: 0 3px 0 var(--ink-black), inset 0 0 0 2px var(--comic-red);
+    }
+
+    /* Screen Switching */
+    .screen {
+      display: none;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      animation: panelAppear 0.18s ease-out;
+    }
+
+    @keyframes panelAppear {
+      0% { transform: translateY(5px) scale(0.985); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    
+    #screenGame.active {
+      flex: 1;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .game-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 1px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .topbar-brand {
+      font-family: 'Bangers', cursive;
+      font-size: 1.2rem;
+      color: var(--comic-yellow);
+      -webkit-text-stroke: 1.5px var(--ink-black);
+      text-shadow:
+        2px 2px 0 var(--comic-red),
+        3.5px 3.5px 0 var(--ink-black);
+      letter-spacing: 1.4px;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .room-pill {
+      background: var(--comic-yellow);
+      color: var(--ink-black);
+      border: 2.5px solid var(--ink-black);
+      border-radius: 8px;
+      box-shadow: 2px 2px 0 var(--ink-black);
+      padding: 2px 7px;
+      font-family: 'Bangers', cursive;
+      font-size: 0.78rem;
+      letter-spacing: 0.9px;
+      display: none;
+    }
+
+    /* Status Banner Merah Komik */
+    .status-banner {
+      width: 100%;
+      background-color: var(--comic-red);
+      color: var(--card-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 9px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      padding: 2px 8px;
+      text-align: center;
+      font-family: 'Bangers', cursive;
+      font-size: 0.94rem;
+      letter-spacing: 1px;
+      text-shadow: 1.5px 1.5px 0 var(--ink-black);
+      margin-bottom: 1px;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .status-banner.hint-mode {
+      background-color: var(--ink-black);
+      color: var(--comic-yellow);
+    }
+
+    /* Kartu Pemain Kompak Atas & Bawah */
+    .player-card {
+      width: 100%;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      padding: 2px 7px;
+      background-color: var(--card-cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      opacity: 0.92;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .player-card.active-turn {
+      background-color: var(--comic-yellow);
+      border-left: 7px solid var(--comic-red);
+      opacity: 1;
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .color-chip {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 2px 2px 0 var(--ink-black);
+      flex-shrink: 0;
+    }
+    .color-chip.is-white { background: var(--card-cream); }
+    .color-chip.is-black { background: #222021; }
+
+    .player-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Tombol IDE, MENYERAH & ULANG di Atas Nama Pemain */
+    .player-top-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 1px;
+    }
+
+    .player-top-controls:empty {
+      display: none;
+    }
+
+    .btn-micro {
+      font-family: 'Bangers', cursive;
+      font-size: 0.72rem;
+      letter-spacing: 0.8px;
+      padding: 1.5px 6px;
+      border: 2px solid var(--ink-black);
+      border-radius: 6px;
+      box-shadow: 0 2px 0 var(--ink-black);
+      line-height: 1.05;
+    }
+
+    .btn-micro:active:not(:disabled) {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 var(--ink-black);
+    }
+
+    .player-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-name {
+      font-family: 'Bangers', cursive;
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+      color: var(--ink-black);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.05;
+    }
+
+    .turn-pill {
+      font-family: 'Bangers', cursive;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border: 2px solid var(--ink-black);
+      border-radius: 5px;
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      letter-spacing: 0.6px;
+      flex-shrink: 0;
+    }
+
+    .player-card.active-turn .turn-pill {
+      background: var(--comic-red);
+      color: var(--card-cream);
+    }
+
+    /* Deretan Bidak yang Dimakan (Ikon 10px Individual Tanpa 2x) */
+    .captured-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1px;
+      min-height: 12px;
+      margin-top: 1px;
+      padding: 1px 2px;
+      width: fit-content;
+      max-width: 100%;
+      background: rgba(246, 239, 226, 0.88);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 5px;
+      box-shadow: 1px 1px 0 var(--ink-black);
+    }
+
+    .captured-strip:empty {
+      display: none;
+    }
+
+    .cap-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-cream);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 4px;
+      padding: 1px;
+      box-shadow: 1px 1px 0 var(--ink-black);
+      flex-shrink: 0;
+    }
+
+    .cap-chip svg {
+      width: 11px;
+      height: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      margin: 1px auto 11px auto;
+      perspective: 800px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-3d-frame {
+      width: min(97vw, 63dvh);
+      height: min(97vw, 63dvh);
+      max-width: 490px;
+      max-height: 490px;
+      aspect-ratio: 1 / 1;
+      transform: rotateX(8deg);
+      transform-style: preserve-3d;
+      border: 5px solid var(--ink-black);
+      border-radius: 12px;
+      box-shadow: 0 16px 0 var(--ink-black);
+      background: var(--ink-black);
+      overflow: hidden;
+    }
+
+    .chess-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+    }
+
+    .sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: visible;
+    }
+
+    .sq.light {
+      background-color: var(--sq-light);
+    }
+
+    .sq.dark {
+      background-color: var(--sq-dark);
+    }
+
+    .coord-rank {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 9px;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .coord-file {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 9px;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .sq.light .coord-rank,
+    .sq.light .coord-file {
+      color: var(--ink-black);
+    }
+
+    .sq.dark .coord-rank,
+    .sq.dark .coord-file {
+      color: #FFFFFF;
+      text-shadow: 1.5px 1.5px 0 var(--ink-black);
+    }
+
+    /* Bidak Vektor SVG 2.5D Berdiri Tegak */
+    .piece-svg-wrap {
+      width: 88%;
+      height: 88%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotateX(-5deg) translateY(-1.5px);
+      filter: drop-shadow(0 3.5px 0 rgba(20, 20, 20, 0.92)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.35));
+      transition: transform 0.12s ease, filter 0.12s ease;
+      z-index: 2;
+      cursor: grab;
+    }
+
+    .piece-svg-wrap:active {
+      cursor: grabbing;
+    }
+
+    .sq.selected .piece-svg-wrap {
+      transform: rotateX(-5deg) translateY(-6px) scale(1.09);
+      filter: drop-shadow(0 6px 0 rgba(20, 20, 20, 0.95)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
+    }
+
+    /* State Visual Kotak */
+    .sq.selected {
+      background-color: var(--comic-yellow) !important;
+      box-shadow: inset 0 0 0 3.5px var(--comic-red);
+    }
+
+    .sq.last-move {
+      box-shadow: inset 0 0 0 3.5px rgba(245, 184, 46, 0.95);
+    }
+
+    .sq.mandatory-piece {
+      box-shadow: inset 0 0 0 3.5px var(--comic-red);
+    }
+
+    .sq.hint-from {
+      background-color: var(--comic-yellow) !important;
+      animation: hintPulseFrom 0.55s infinite alternate;
+    }
+
+    .sq.hint-to {
+      background-color: #8B5CF6 !important;
+      animation: hintPulseTo 0.55s infinite alternate;
+    }
+
+    @keyframes hintPulseFrom {
+      from { box-shadow: inset 0 0 0 3px var(--ink-black); }
+      to   { box-shadow: inset 0 0 0 6px var(--comic-red); }
+    }
+
+    @keyframes hintPulseTo {
+      from { box-shadow: inset 0 0 0 3px var(--ink-black); }
+      to   { box-shadow: inset 0 0 0 6px var(--comic-yellow); }
+    }
+
+    .sq.in-check {
+      background-color: var(--comic-red) !important;
+      animation: checkFlash 0.6s infinite alternate;
+    }
+
+    @keyframes checkFlash {
+      from { box-shadow: inset 0 0 4px var(--ink-black); }
+      to   { box-shadow: inset 0 0 16px var(--comic-yellow); }
+    }
+
+    /* Indikator Langkah Legal */
+    .legal-dot {
+      width: 30%;
+      height: 30%;
+      border-radius: 50%;
+      background: var(--comic-yellow);
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 0 2px 0 var(--ink-black);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .legal-ring {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 4px solid var(--comic-red);
+      box-shadow: 0 0 0 2px var(--ink-black);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Badge Promosi DAM untuk Catur Dambas */
+    .dam-crown-badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      font-family: 'Bangers', cursive;
+      font-size: 9px;
+      line-height: 1;
+      padding: 1px 3px;
+      background: var(--comic-yellow);
+      color: var(--ink-black);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 4px;
+      box-shadow: 1px 1px 0 var(--ink-black);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeIn 0.14s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-cream);
+      border: 4px solid var(--ink-black);
+      border-radius: 16px;
+      box-shadow: 8px 8px 0 var(--ink-black);
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-family: 'Bangers', cursive;
+      font-size: 1.9rem;
+      color: var(--comic-yellow);
+      -webkit-text-stroke: 1.7px var(--ink-black);
+      text-shadow:
+        2.5px 2.5px 0 var(--comic-red),
+        4.5px 4.5px 0 var(--ink-black);
+      margin: 0 0 8px 0;
+      letter-spacing: 1.5px;
+    }
+
+    .modal-desc {
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin: 0 0 14px 0;
+      line-height: 1.4;
+      color: var(--ink-black);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .theme-option-wide {
+      grid-column: 1 / -1;
+    }
+
+    .theme-option {
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--ink-black);
+      padding: 8px 8px;
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--bg-cream);
+      color: var(--ink-black);
+    }
+
+    .theme-option.active-theme {
+      background: var(--comic-yellow);
+    }
+
+    .swatch-pair {
+      display: inline-flex;
+      border: 2px solid var(--ink-black);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .swatch-half {
+      width: 11px;
+      height: 15px;
+      display: inline-block;
+    }
+
+    .settings-toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .room-code-box {
+      background: var(--comic-yellow);
+      color: var(--ink-black);
+      border: 4px dashed var(--ink-black);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 8px 0 14px 0;
+      font-family: 'Bangers', cursive;
+      font-size: 2.4rem;
+      letter-spacing: 6px;
+      text-align: center;
+    }
+
+    .divider-text {
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      text-align: center;
+      margin: 6px 0;
+      letter-spacing: 1px;
+      color: var(--ink-black);
+    }
+
+    /* Auth Screen - Persis Mockup Foto */
+    #screenAuth.active {
+      height: 100%;
+      justify-content: center;
+      background-color: var(--bg-cream);
+      background-image:
+        repeating-linear-gradient(0deg, rgba(20,20,20,0.06) 0px, rgba(20,20,20,0.06) 1px, transparent 1px, transparent 22px),
+        repeating-linear-gradient(90deg, rgba(20,20,20,0.06) 0px, rgba(20,20,20,0.06) 1px, transparent 1px, transparent 22px);
+      border: 4px solid var(--ink-black);
+      border-radius: 18px;
+      padding: 16px 14px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    #screenAuth .comic-hero-title {
+      font-size: 3.35rem;
+      letter-spacing: 2px;
+      -webkit-text-stroke: 2.6px var(--ink-black);
+      text-shadow: 3px 3px 0 var(--comic-red), 5px 5px 0 var(--ink-black);
+    }
+
+    #screenAuth .creator-badge {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+      text-transform: none;
+      padding: 3px 16px;
+      border-radius: 10px;
+    }
+
+    #screenAuth .comic-card {
+      background: #FFFDF9;
+      border: 3.5px solid var(--ink-black);
+      border-radius: 18px;
+      box-shadow: 7px 7px 0 var(--ink-black);
+      padding: 16px 14px;
+    }
+
+    .btn-google-mock {
+      background: #FFFFFF;
+      color: var(--ink-black);
+      font-family: 'Bangers', cursive;
+      font-size: 1.28rem;
+      letter-spacing: 1px;
+      border: 3px solid var(--ink-black);
+      border-radius: 12px;
+      box-shadow: 0 4px 0 var(--ink-black);
+      padding: 10px 14px;
+    }
+
+    .google-g-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      background: conic-gradient(#EA4335 0 90deg, #FBBC05 90deg 180deg, #34A853 180deg 270deg, #4285F4 270deg 360deg);
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      border: 1.5px solid var(--ink-black);
+      flex-shrink: 0;
+    }
+
+    .auth-divider-mock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      color: var(--ink-black);
+    }
+
+    .auth-divider-mock::before,
+    .auth-divider-mock::after {
+      content: "";
+      flex: 1;
+      border-top: 2.5px dashed var(--ink-black);
+    }
+
+    /* Auth, Profil & Chat */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .auth-tab-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      padding: 7px 6px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--ink-black);
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      cursor: pointer;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--comic-yellow);
+      box-shadow: 0 3px 0 var(--ink-black), inset 0 0 0 2px var(--comic-red);
+    }
+
+    .auth-error {
+      display: none;
+      background: #FFE5E5;
+      color: #991B1B;
+      border: 2.5px solid var(--comic-red);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-bottom: 9px;
+      text-align: center;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
+    .btn-google {
+      background: #FFFFFF;
+      color: var(--ink-black);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--ink-black);
+      padding: 6px 10px;
+      margin-bottom: 12px;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 2px 2px 0 var(--ink-black);
+      object-fit: cover;
+      background: var(--comic-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      color: var(--ink-black);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-pill-name {
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 0.9px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .menu-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .avatar-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-preset-btn {
+      border: 2.5px solid var(--ink-black);
+      border-radius: 9px;
+      background: var(--bg-cream);
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: 'Bangers', cursive;
+      font-size: 0.72rem;
+    }
+
+    .avatar-preset-btn.active {
+      background: var(--comic-yellow);
+      box-shadow: 0 2px 0 var(--ink-black), inset 0 0 0 2px var(--comic-red);
+    }
+
+    .chat-modal-box {
+      max-width: 420px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      max-height: 82dvh;
+    }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 180px;
+      max-height: 44dvh;
+      overflow-y: auto;
+      background: var(--bg-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      user-select: text;
+    }
+
+    .chat-msg {
+      background: var(--card-cream);
+      border: 2px solid var(--ink-black);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      line-height: 1.3;
+    }
+
+    .chat-msg.mine {
+      background: #FFF3BF;
+      border-left: 5px solid var(--comic-red);
+    }
+
+    .chat-msg-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+      font-family: 'Bangers', cursive;
+      font-size: 0.86rem;
+      letter-spacing: 0.6px;
+    }
+
+    .chat-msg-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink-black);
+      object-fit: cover;
+      background: var(--comic-yellow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .chat-msg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-form .comic-input {
+      margin-bottom: 0;
+      flex: 1;
+      user-select: text;
+    }
+
+    .badge-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--comic-red);
+      border: 1.5px solid var(--ink-black);
+      margin-left: 2px;
+    }
