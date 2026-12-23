@@ -1,0 +1,4677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
+  <title>HABZ GAMES - create by habz</title>
+
+  <!-- Google Fonts: Bangers & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chess.js 0.10.3 untuk Catur Biasa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+  <!-- Firebase App, Auth & Realtime Database Compat v9.22.0 -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      /* Tema Papan Default: Hitam Putih */
+      --sq-light: #FFFFFF;
+      --sq-dark: #1F242D;
+
+      /* Palet 3D Comic Klasik */
+      --bg-cream: #F6EFE2;
+      --card-cream: #FFFDF7;
+      --comic-red: #D92B2B;
+      --comic-yellow: #F5B82E;
+      --ink-black: #141414;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(20, 20, 20, 0.03) 0px,
+          rgba(20, 20, 20, 0.03) 1px,
+          transparent 1px,
+          transparent 24px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(20, 20, 20, 0.025) 0px,
+          rgba(20, 20, 20, 0.025) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+      color: var(--ink-black);
+    }
+
+    /* Container Utama Terkunci 100dvh */
+    .app-shell {
+      width: 100%;
+      max-width: 500px;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 auto;
+      padding: 10px 14px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    body.in-game-lock .app-shell {
+      padding: 3px 6px 4px 6px;
+      justify-content: space-between;
+    }
+
+    /* Tipografi Judul Bangers 3D */
+    .comic-hero-title {
+      font-family: 'Bangers', cursive;
+      color: var(--comic-yellow);
+      -webkit-text-stroke: 2.4px var(--ink-black);
+      text-shadow:
+        4px 4px 0 var(--comic-red),
+        7px 7px 0 var(--ink-black);
+      letter-spacing: 3px;
+      margin: 0;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .comic-hero-sub {
+      font-family: 'Bangers', cursive;
+      color: var(--card-cream);
+      -webkit-text-stroke: 1.3px var(--ink-black);
+      text-shadow: 2.5px 2.5px 0 var(--ink-black);
+      letter-spacing: 1.8px;
+      text-align: center;
+      margin: 4px 0 0 0;
+    }
+
+    .creator-badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .creator-badge {
+      display: inline-block;
+      background-color: var(--comic-red);
+      color: var(--card-cream);
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      text-transform: lowercase;
+      padding: 3px 14px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      text-shadow: 1.5px 1.5px 0 var(--ink-black);
+    }
+
+    /* Kartu Panel Komik */
+    .comic-card {
+      background: var(--card-cream);
+      border: 4px solid var(--ink-black);
+      border-radius: 16px;
+      box-shadow: 7px 7px 0 var(--ink-black);
+      padding: 14px 16px;
+      margin-bottom: 0;
+    }
+
+    /* Tombol Blok 3D Komik */
+    .comic-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 1.25rem;
+      letter-spacing: 1.3px;
+      color: var(--ink-black);
+      background: var(--bg-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 11px;
+      box-shadow: 0 4px 0 var(--ink-black);
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink-black);
+    }
+
+    .comic-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(35%);
+    }
+
+    .btn-block {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-lg {
+      font-size: 1.42rem;
+      padding: 11px 16px;
+    }
+
+    .btn-xs {
+      font-size: 0.88rem;
+      padding: 5px 9px;
+      border-width: 2.5px;
+      border-radius: 8px;
+      box-shadow: 0 3px 0 var(--ink-black);
+    }
+
+    .btn-xs:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink-black);
+    }
+
+    .btn-primary {
+      background-color: var(--comic-red);
+      color: var(--card-cream);
+    }
+
+    .btn-secondary {
+      background-color: var(--comic-yellow);
+      color: var(--ink-black);
+    }
+
+    .btn-neutral {
+      background-color: var(--bg-cream);
+      color: var(--ink-black);
+    }
+
+    .btn-ink {
+      background-color: var(--ink-black);
+      color: var(--comic-yellow);
+    }
+
+    /* Form Input Komik */
+    .comic-label {
+      display: block;
+      font-family: 'Bangers', cursive;
+      font-size: 1.06rem;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      color: var(--ink-black);
+    }
+
+    .comic-input {
+      width: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 9px 12px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .comic-input:focus {
+      background: #FFF9E6;
+      border-color: var(--comic-red);
+    }
+
+    /* Pemilih Peraturan Catur (Catur, Dambas, Checkers) */
+    .rule-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .rule-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 0.98rem;
+      letter-spacing: 0.8px;
+      padding: 8px 4px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--ink-black);
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+
+    .rule-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink-black);
+    }
+
+    .rule-btn.active-rule {
+      background: var(--comic-yellow);
+      color: var(--ink-black);
+      box-shadow: 0 3px 0 var(--ink-black), inset 0 0 0 2px var(--comic-red);
+    }
+
+    /* Screen Switching */
+    .screen {
+      display: none;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      animation: panelAppear 0.18s ease-out;
+    }
+
+    @keyframes panelAppear {
+      0% { transform: translateY(5px) scale(0.985); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* ========================================================================
+       LAYOUT ARENA GAME VERTIKAL PRESISI & PAS LAYAR HP (100dvh)
+       ======================================================================== */
+    #screenGame.active {
+      flex: 1;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .game-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 1px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .topbar-brand {
+      font-family: 'Bangers', cursive;
+      font-size: 1.2rem;
+      color: var(--comic-yellow);
+      -webkit-text-stroke: 1.5px var(--ink-black);
+      text-shadow:
+        2px 2px 0 var(--comic-red),
+        3.5px 3.5px 0 var(--ink-black);
+      letter-spacing: 1.4px;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .room-pill {
+      background: var(--comic-yellow);
+      color: var(--ink-black);
+      border: 2.5px solid var(--ink-black);
+      border-radius: 8px;
+      box-shadow: 2px 2px 0 var(--ink-black);
+      padding: 2px 7px;
+      font-family: 'Bangers', cursive;
+      font-size: 0.78rem;
+      letter-spacing: 0.9px;
+      display: none;
+    }
+
+    /* Status Banner Merah Komik */
+    .status-banner {
+      width: 100%;
+      background-color: var(--comic-red);
+      color: var(--card-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 9px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      padding: 2px 8px;
+      text-align: center;
+      font-family: 'Bangers', cursive;
+      font-size: 0.94rem;
+      letter-spacing: 1px;
+      text-shadow: 1.5px 1.5px 0 var(--ink-black);
+      margin-bottom: 1px;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .status-banner.hint-mode {
+      background-color: var(--ink-black);
+      color: var(--comic-yellow);
+    }
+
+    /* Kartu Pemain Kompak Atas & Bawah */
+    .player-card {
+      width: 100%;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      padding: 2px 7px;
+      background-color: var(--card-cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      opacity: 0.92;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .player-card.active-turn {
+      background-color: var(--comic-yellow);
+      border-left: 7px solid var(--comic-red);
+      opacity: 1;
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .color-chip {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 2px 2px 0 var(--ink-black);
+      flex-shrink: 0;
+    }
+    .color-chip.is-white { background: var(--card-cream); }
+    .color-chip.is-black { background: #222021; }
+
+    .player-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Tombol IDE, MENYERAH & ULANG di Atas Nama Pemain */
+    .player-top-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 1px;
+    }
+
+    .player-top-controls:empty {
+      display: none;
+    }
+
+    .btn-micro {
+      font-family: 'Bangers', cursive;
+      font-size: 0.72rem;
+      letter-spacing: 0.8px;
+      padding: 1.5px 6px;
+      border: 2px solid var(--ink-black);
+      border-radius: 6px;
+      box-shadow: 0 2px 0 var(--ink-black);
+      line-height: 1.05;
+    }
+
+    .btn-micro:active:not(:disabled) {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 var(--ink-black);
+    }
+
+    .player-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-name {
+      font-family: 'Bangers', cursive;
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+      color: var(--ink-black);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.05;
+    }
+
+    .turn-pill {
+      font-family: 'Bangers', cursive;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border: 2px solid var(--ink-black);
+      border-radius: 5px;
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      letter-spacing: 0.6px;
+      flex-shrink: 0;
+    }
+
+    .player-card.active-turn .turn-pill {
+      background: var(--comic-red);
+      color: var(--card-cream);
+    }
+
+    /* Deretan Bidak yang Dimakan (Ikon 10px Individual Tanpa 2x) */
+    .captured-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1px;
+      min-height: 12px;
+      margin-top: 1px;
+      padding: 1px 2px;
+      width: fit-content;
+      max-width: 100%;
+      background: rgba(246, 239, 226, 0.88);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 5px;
+      box-shadow: 1px 1px 0 var(--ink-black);
+    }
+
+    .captured-strip:empty {
+      display: none;
+    }
+
+    .cap-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-cream);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 4px;
+      padding: 1px;
+      box-shadow: 1px 1px 0 var(--ink-black);
+      flex-shrink: 0;
+    }
+
+    .cap-chip svg {
+      width: 11px;
+      height: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ========================================================================
+       PAPAN CATUR CUSTOM 8x8 3D PERSPEKTIF BESAR & ADAPTIF LAYAR HP
+       ======================================================================== */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      margin: 1px auto 11px auto;
+      perspective: 800px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-3d-frame {
+      width: min(97vw, 63dvh);
+      height: min(97vw, 63dvh);
+      max-width: 490px;
+      max-height: 490px;
+      aspect-ratio: 1 / 1;
+      transform: rotateX(8deg);
+      transform-style: preserve-3d;
+      border: 5px solid var(--ink-black);
+      border-radius: 12px;
+      box-shadow: 0 16px 0 var(--ink-black);
+      background: var(--ink-black);
+      overflow: hidden;
+    }
+
+    .chess-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+    }
+
+    .sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: visible;
+    }
+
+    .sq.light {
+      background-color: var(--sq-light);
+    }
+
+    .sq.dark {
+      background-color: var(--sq-dark);
+    }
+
+    .coord-rank {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 9px;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .coord-file {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 9px;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .sq.light .coord-rank,
+    .sq.light .coord-file {
+      color: var(--ink-black);
+    }
+
+    .sq.dark .coord-rank,
+    .sq.dark .coord-file {
+      color: #FFFFFF;
+      text-shadow: 1.5px 1.5px 0 var(--ink-black);
+    }
+
+    /* Bidak Vektor SVG 2.5D Berdiri Tegak */
+    .piece-svg-wrap {
+      width: 88%;
+      height: 88%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotateX(-5deg) translateY(-1.5px);
+      filter: drop-shadow(0 3.5px 0 rgba(20, 20, 20, 0.92)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.35));
+      transition: transform 0.12s ease, filter 0.12s ease;
+      z-index: 2;
+      cursor: grab;
+    }
+
+    .piece-svg-wrap:active {
+      cursor: grabbing;
+    }
+
+    .sq.selected .piece-svg-wrap {
+      transform: rotateX(-5deg) translateY(-6px) scale(1.09);
+      filter: drop-shadow(0 6px 0 rgba(20, 20, 20, 0.95)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
+    }
+
+    /* State Visual Kotak */
+    .sq.selected {
+      background-color: var(--comic-yellow) !important;
+      box-shadow: inset 0 0 0 3.5px var(--comic-red);
+    }
+
+    .sq.last-move {
+      box-shadow: inset 0 0 0 3.5px rgba(245, 184, 46, 0.95);
+    }
+
+    .sq.mandatory-piece {
+      box-shadow: inset 0 0 0 3.5px var(--comic-red);
+    }
+
+    .sq.hint-from {
+      background-color: var(--comic-yellow) !important;
+      animation: hintPulseFrom 0.55s infinite alternate;
+    }
+
+    .sq.hint-to {
+      background-color: #8B5CF6 !important;
+      animation: hintPulseTo 0.55s infinite alternate;
+    }
+
+    @keyframes hintPulseFrom {
+      from { box-shadow: inset 0 0 0 3px var(--ink-black); }
+      to   { box-shadow: inset 0 0 0 6px var(--comic-red); }
+    }
+
+    @keyframes hintPulseTo {
+      from { box-shadow: inset 0 0 0 3px var(--ink-black); }
+      to   { box-shadow: inset 0 0 0 6px var(--comic-yellow); }
+    }
+
+    .sq.in-check {
+      background-color: var(--comic-red) !important;
+      animation: checkFlash 0.6s infinite alternate;
+    }
+
+    @keyframes checkFlash {
+      from { box-shadow: inset 0 0 4px var(--ink-black); }
+      to   { box-shadow: inset 0 0 16px var(--comic-yellow); }
+    }
+
+    /* Indikator Langkah Legal */
+    .legal-dot {
+      width: 30%;
+      height: 30%;
+      border-radius: 50%;
+      background: var(--comic-yellow);
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 0 2px 0 var(--ink-black);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .legal-ring {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 4px solid var(--comic-red);
+      box-shadow: 0 0 0 2px var(--ink-black);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Badge Promosi DAM untuk Catur Dambas */
+    .dam-crown-badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      font-family: 'Bangers', cursive;
+      font-size: 9px;
+      line-height: 1;
+      padding: 1px 3px;
+      background: var(--comic-yellow);
+      color: var(--ink-black);
+      border: 1.5px solid var(--ink-black);
+      border-radius: 4px;
+      box-shadow: 1px 1px 0 var(--ink-black);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* ========================================================================
+       MODAL POPUP KOMIK KLASIK
+       ======================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeIn 0.14s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-cream);
+      border: 4px solid var(--ink-black);
+      border-radius: 16px;
+      box-shadow: 8px 8px 0 var(--ink-black);
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-family: 'Bangers', cursive;
+      font-size: 1.9rem;
+      color: var(--comic-yellow);
+      -webkit-text-stroke: 1.7px var(--ink-black);
+      text-shadow:
+        2.5px 2.5px 0 var(--comic-red),
+        4.5px 4.5px 0 var(--ink-black);
+      margin: 0 0 8px 0;
+      letter-spacing: 1.5px;
+    }
+
+    .modal-desc {
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin: 0 0 14px 0;
+      line-height: 1.4;
+      color: var(--ink-black);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .theme-option-wide {
+      grid-column: 1 / -1;
+    }
+
+    .theme-option {
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--ink-black);
+      padding: 8px 8px;
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--bg-cream);
+      color: var(--ink-black);
+    }
+
+    .theme-option.active-theme {
+      background: var(--comic-yellow);
+    }
+
+    .swatch-pair {
+      display: inline-flex;
+      border: 2px solid var(--ink-black);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .swatch-half {
+      width: 11px;
+      height: 15px;
+      display: inline-block;
+    }
+
+    .settings-toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .room-code-box {
+      background: var(--comic-yellow);
+      color: var(--ink-black);
+      border: 4px dashed var(--ink-black);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 8px 0 14px 0;
+      font-family: 'Bangers', cursive;
+      font-size: 2.4rem;
+      letter-spacing: 6px;
+      text-align: center;
+    }
+
+    .divider-text {
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      text-align: center;
+      margin: 6px 0;
+      letter-spacing: 1px;
+      color: var(--ink-black);
+    }
+
+    /* Auth Screen - Persis Mockup Foto */
+    #screenAuth.active {
+      height: 100%;
+      justify-content: center;
+      background-color: var(--bg-cream);
+      background-image:
+        repeating-linear-gradient(0deg, rgba(20,20,20,0.06) 0px, rgba(20,20,20,0.06) 1px, transparent 1px, transparent 22px),
+        repeating-linear-gradient(90deg, rgba(20,20,20,0.06) 0px, rgba(20,20,20,0.06) 1px, transparent 1px, transparent 22px);
+      border: 4px solid var(--ink-black);
+      border-radius: 18px;
+      padding: 16px 14px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    #screenAuth .comic-hero-title {
+      font-size: 3.35rem;
+      letter-spacing: 2px;
+      -webkit-text-stroke: 2.6px var(--ink-black);
+      text-shadow: 3px 3px 0 var(--comic-red), 5px 5px 0 var(--ink-black);
+    }
+
+    #screenAuth .creator-badge {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+      text-transform: none;
+      padding: 3px 16px;
+      border-radius: 10px;
+    }
+
+    #screenAuth .comic-card {
+      background: #FFFDF9;
+      border: 3.5px solid var(--ink-black);
+      border-radius: 18px;
+      box-shadow: 7px 7px 0 var(--ink-black);
+      padding: 16px 14px;
+    }
+
+    .btn-google-mock {
+      background: #FFFFFF;
+      color: var(--ink-black);
+      font-family: 'Bangers', cursive;
+      font-size: 1.28rem;
+      letter-spacing: 1px;
+      border: 3px solid var(--ink-black);
+      border-radius: 12px;
+      box-shadow: 0 4px 0 var(--ink-black);
+      padding: 10px 14px;
+    }
+
+    .google-g-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      background: conic-gradient(#EA4335 0 90deg, #FBBC05 90deg 180deg, #34A853 180deg 270deg, #4285F4 270deg 360deg);
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      border: 1.5px solid var(--ink-black);
+      flex-shrink: 0;
+    }
+
+    .auth-divider-mock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      color: var(--ink-black);
+    }
+
+    .auth-divider-mock::before,
+    .auth-divider-mock::after {
+      content: "";
+      flex: 1;
+      border-top: 2.5px dashed var(--ink-black);
+    }
+
+    /* Auth, Profil & Chat */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .auth-tab-btn {
+      font-family: 'Bangers', cursive;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      padding: 7px 6px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--ink-black);
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      cursor: pointer;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--comic-yellow);
+      box-shadow: 0 3px 0 var(--ink-black), inset 0 0 0 2px var(--comic-red);
+    }
+
+    .auth-error {
+      display: none;
+      background: #FFE5E5;
+      color: #991B1B;
+      border: 2.5px solid var(--comic-red);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-bottom: 9px;
+      text-align: center;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
+    .btn-google {
+      background: #FFFFFF;
+      color: var(--ink-black);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--ink-black);
+      padding: 6px 10px;
+      margin-bottom: 12px;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 2px 2px 0 var(--ink-black);
+      object-fit: cover;
+      background: var(--comic-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      color: var(--ink-black);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-pill-name {
+      font-family: 'Bangers', cursive;
+      font-size: 1.05rem;
+      letter-spacing: 0.9px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .menu-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .avatar-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-preset-btn {
+      border: 2.5px solid var(--ink-black);
+      border-radius: 9px;
+      background: var(--bg-cream);
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: 'Bangers', cursive;
+      font-size: 0.72rem;
+    }
+
+    .avatar-preset-btn.active {
+      background: var(--comic-yellow);
+      box-shadow: 0 2px 0 var(--ink-black), inset 0 0 0 2px var(--comic-red);
+    }
+
+    .profile-submeta {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #555;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px 0;
+    }
+
+    .profile-stat-box {
+      background: var(--bg-cream);
+      border: 2.5px solid var(--ink-black);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+      box-shadow: 2px 2px 0 var(--ink-black);
+    }
+
+    .profile-stat-val {
+      font-family: 'Bangers', cursive;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: var(--comic-red);
+    }
+
+    .profile-stat-lbl {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .profile-bio-input {
+      width: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink-black);
+      background: var(--bg-cream);
+      color: var(--ink-black);
+      outline: none;
+      resize: none;
+      min-height: 58px;
+      margin-bottom: 10px;
+      user-select: text;
+    }
+
+    .profile-photo-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .profile-photo-row .comic-input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .corner-hud-avatar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 3px solid var(--ink-black);
+      box-shadow: 3px 3px 0 var(--ink-black);
+      background: var(--comic-yellow);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 9500;
+      overflow: hidden;
+      padding: 0;
+      font-family: 'Bangers', cursive;
+      font-size: 1.25rem;
+      color: var(--ink-black);
+    }
+
+    .corner-hud-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .corner-hud-gear {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 3px solid var(--ink-black);
+      box-shadow: 3px 3px 0 var(--ink-black);
+      background: var(--card-cream);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 9500;
+      padding: 0;
+      color: var(--ink-black);
+    }
+
+    .corner-hud-gear:active,
+    .corner-hud-avatar:active {
+      transform: translateY(2px);
+      box-shadow: 1px 1px 0 var(--ink-black);
+    }
+
+    body.show-corner-hud .corner-hud-avatar,
+    body.show-corner-hud .corner-hud-gear {
+      display: flex;
+    }
+
+    body.in-game-lock .corner-hud-avatar,
+    body.in-game-lock .corner-hud-gear {
+      display: none !important;
+    }
+
+    .photo-viewer-box {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      max-width: 86vw;
+      max-height: 82dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-viewer-img {
+      max-width: 84vw;
+      max-height: 78dvh;
+      border-radius: 18px;
+      border: 4px solid var(--card-cream);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      object-fit: contain;
+      background: var(--card-cream);
+    }
+
+    .chat-modal-box {
+      max-width: 420px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      max-height: 82dvh;
+    }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 180px;
+      max-height: 44dvh;
+      overflow-y: auto;
+      background: var(--bg-cream);
+      border: 3px solid var(--ink-black);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      user-select: text;
+    }
+
+    .chat-msg {
+      background: var(--card-cream);
+      border: 2px solid var(--ink-black);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      line-height: 1.3;
+    }
+
+    .chat-msg.mine {
+      background: #FFF3BF;
+      border-left: 5px solid var(--comic-red);
+    }
+
+    .chat-msg-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+      font-family: 'Bangers', cursive;
+      font-size: 0.86rem;
+      letter-spacing: 0.6px;
+    }
+
+    .chat-msg-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink-black);
+      object-fit: cover;
+      background: var(--comic-yellow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .chat-msg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-form .comic-input {
+      margin-bottom: 0;
+      flex: 1;
+      user-select: text;
+    }
+
+    .badge-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--comic-red);
+      border: 1.5px solid var(--ink-black);
+      margin-left: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <button type="button" id="cornerAvatarBtn" class="corner-hud-avatar" aria-label="Lihat Foto Profil" title="Foto Profil">?</button>
+  <button type="button" id="cornerGearBtn" class="corner-hud-gear" aria-label="Pengaturan Profil" title="Pengaturan Profil">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.2"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <div class="app-shell">
+
+    <!-- ==================== 0. LAYAR LOGIN ==================== -->
+    <section id="screenAuth" class="screen">
+      <div style="margin: 0 0 12px 0;">
+        <h1 class="comic-hero-title" style="font-size: 3.1rem;">HABZ GAMES</h1>
+        <div class="creator-badge-wrap">
+          <span class="creator-badge">masuk akun</span>
+        </div>
+      </div>
+
+      <div class="comic-card">
+        <button type="button" id="btnGoogleLogin" class="comic-btn btn-block btn-google-mock">
+          <span class="google-g-badge">G</span>
+          <span>MASUK DENGAN GOOGLE</span>
+        </button>
+
+        <div class="auth-divider-mock">ATAU EMAIL</div>
+
+        <div class="auth-tabs">
+          <button type="button" id="tabAuthLogin" class="auth-tab-btn active">MASUK</button>
+          <button type="button" id="tabAuthRegister" class="auth-tab-btn">DAFTAR</button>
+        </div>
+
+        <div id="authErrorBox" class="auth-error"></div>
+
+        <div id="wrapAuthName" style="display: none;">
+          <label class="comic-label" for="inputAuthName">NAMA PANGGILAN</label>
+          <input type="text" id="inputAuthName" class="comic-input" placeholder="CONTOH: HABZ PRO" maxlength="14" />
+        </div>
+
+        <label class="comic-label" for="inputAuthEmail">EMAIL</label>
+        <input type="email" id="inputAuthEmail" class="comic-input" placeholder="nama@email.com" autocomplete="email" />
+
+        <label class="comic-label" for="inputAuthPass">PASSWORD</label>
+        <input type="password" id="inputAuthPass" class="comic-input" placeholder="MINIMAL 6 KARAKTER" autocomplete="current-password" />
+
+        <button type="button" id="btnAuthSubmit" class="comic-btn btn-block btn-lg btn-primary">
+          MASUK
+        </button>
+
+        <button type="button" id="btnSkipAuth" class="comic-btn btn-block btn-neutral" style="margin-bottom: 0; font-size: 1rem;">
+          MAIN LOKAL TANPA LOGIN
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 1. MENU AWAL ==================== -->
+    <section id="screenMenu" class="screen">
+      <div style="margin: 0 0 14px 0;">
+        <h1 class="comic-hero-title" style="font-size: 3.7rem;">HABZ GAMES</h1>
+        <div class="creator-badge-wrap">
+          <span class="creator-badge">create by habz</span>
+        </div>
+      </div>
+
+      <div id="profilePill" class="profile-pill">
+        <div class="profile-left">
+          <div id="menuProfileAvatar" class="profile-avatar">?</div>
+          <span id="menuProfileName" class="profile-pill-name">MODE LOKAL</span>
+        </div>
+        <div style="display: flex; gap: 5px;">
+          <button type="button" id="btnOpenProfile" class="comic-btn btn-xs btn-secondary" style="display: none;">PROFIL</button>
+          <button type="button" id="btnAuthAction" class="comic-btn btn-xs btn-primary">LOGIN</button>
+        </div>
+      </div>
+
+      <div class="comic-card">
+        <p style="font-weight: 800; text-align: center; margin: 0 0 14px 0; font-size: 0.98rem;">
+          PILIH MODE PERTANDINGAN
+        </p>
+
+        <button type="button" id="btnMenu1v1" class="comic-btn btn-block btn-lg btn-primary">
+          1 VS 1
+        </button>
+
+        <button type="button" id="btnMenuMabar" class="comic-btn btn-block btn-lg btn-secondary">
+          MABAR ONLINE
+        </button>
+
+        <button type="button" id="btnMenuAI" class="comic-btn btn-block btn-lg btn-neutral" style="margin-bottom: 0;">
+          LAWAN KOMPUTER
+        </button>
+
+        <div class="menu-row-2">
+          <button type="button" id="btnOpenGlobalChat" class="comic-btn btn-xs btn-ink" style="padding: 8px 6px;">
+            CHAT GLOBAL <span id="globalChatDot" class="badge-dot" style="display:none;"></span>
+          </button>
+          <button type="button" id="btnOpenProfileMenu" class="comic-btn btn-xs btn-secondary" style="padding: 8px 6px;">
+            ATUR PROFIL
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SETUP 1 VS 1 ==================== -->
+    <section id="screenSetup1v1" class="screen">
+      <div style="margin: 0 0 14px 0;">
+        <h2 class="comic-hero-title" style="font-size: 2.5rem;">MODE 1 VS 1</h2>
+        <p class="comic-hero-sub" style="font-size: 1.02rem;">BERMAIN BERGANTIAN DI SATU LAYAR</p>
+      </div>
+
+      <div class="comic-card">
+        <label class="comic-label" for="inputP1Name">NAMA PEMAIN PUTIH</label>
+        <input type="text" id="inputP1Name" class="comic-input" placeholder="CONTOH: KAPTEN PUTIH" maxlength="14" value="PEMAIN PUTIH" />
+
+        <label class="comic-label" for="inputP2Name">NAMA PEMAIN HITAM</label>
+        <input type="text" id="inputP2Name" class="comic-input" placeholder="CONTOH: KESATRIA HITAM" maxlength="14" value="PEMAIN HITAM" />
+        <label class="comic-label">PERATURAN PERMAINAN</label>
+        <div class="rule-toggle-grid" data-rule-group="1v1">
+          <button type="button" class="rule-btn active-rule" data-group="1v1" data-rule="classic">CATUR</button>
+          <button type="button" class="rule-btn" data-group="1v1" data-rule="dambas">DAMBAS</button>
+          <button type="button" class="rule-btn" data-group="1v1" data-rule="checkers">CHECKERS</button>
+        </div>
+
+        <button type="button" id="btnStart1v1" class="comic-btn btn-block btn-lg btn-primary">
+          MULAI MAIN
+        </button>
+
+        <button type="button" id="btnBack1v1" class="comic-btn btn-block btn-neutral" style="margin-bottom: 0;">
+          KEMBALI KE MENU
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SETUP MABAR FIREBASE ==================== -->
+    <section id="screenSetupMabar" class="screen">
+      <div style="margin: 0 0 12px 0;">
+        <h2 class="comic-hero-title" style="font-size: 2.5rem;">MABAR ONLINE</h2>
+        <p class="comic-hero-sub" style="font-size: 1.02rem;">BERMAIN ANTAR PERANGKAT REALTIME</p>
+      </div>
+
+      <div class="comic-card" id="mabarFormCard">
+        <label class="comic-label" for="inputMabarName">NAMA PEMAIN</label>
+        <input type="text" id="inputMabarName" class="comic-input" placeholder="TULIS NAMA KAMU" maxlength="14" value="JAGOAN CATUR" />
+
+        <label class="comic-label">PERATURAN ROOM (KHUSUS BUAT ROOM)</label>
+        <div class="rule-toggle-grid" data-rule-group="mabar">
+          <button type="button" class="rule-btn active-rule" data-group="mabar" data-rule="classic">CATUR</button>
+          <button type="button" class="rule-btn" data-group="mabar" data-rule="dambas">DAMBAS</button>
+          <button type="button" class="rule-btn" data-group="mabar" data-rule="checkers">CHECKERS</button>
+        </div>
+
+        <button type="button" id="btnCreateRoom" class="comic-btn btn-block btn-lg btn-primary">
+          BUAT ROOM (PUTIH)
+        </button>
+
+        <div class="divider-text">--- ATAU GABUNG ROOM TEMAN ---</div>
+
+        <label class="comic-label" for="inputRoomCode">KODE ROOM (4 KARAKTER)</label>
+        <input type="text" id="inputRoomCode" class="comic-input" placeholder="AB12" maxlength="4" style="text-transform: uppercase; text-align: center; font-size: 1.35rem; letter-spacing: 4px;" />
+
+        <button type="button" id="btnJoinRoom" class="comic-btn btn-block btn-lg btn-secondary">
+          GABUNG ROOM (HITAM)
+        </button>
+
+        <button type="button" id="btnBackMabar" class="comic-btn btn-block btn-neutral" style="margin-bottom: 0;">
+          KEMBALI KE MENU
+        </button>
+      </div>
+
+      <div class="comic-card" id="mabarWaitingCard" style="display: none; text-align: center;">
+        <h3 style="font-family: 'Bangers', cursive; font-size: 1.65rem; margin: 0 0 6px 0; letter-spacing: 1px;">
+          BAGIKAN KODE INI KE LAWANMU
+        </h3>
+        <div id="waitingRuleBadge" class="creator-badge" style="margin-bottom: 8px; text-transform: uppercase;">PERATURAN: CATUR BIASA</div>
+        <div class="room-code-box" id="displayRoomCode">----</div>
+        <p style="font-weight: 800; margin: 0 0 14px 0;">
+          MENUNGGU LAWAN MASUK KE ROOM...
+        </p>
+        <button type="button" id="btnCancelRoom" class="comic-btn btn-block btn-primary" style="margin-bottom: 0;">
+          BATALKAN ROOM
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SETUP LAWAN KOMPUTER ==================== -->
+    <section id="screenSetupAI" class="screen">
+      <div style="margin: 0 0 14px 0;">
+        <h2 class="comic-hero-title" style="font-size: 2.5rem;">LAWAN KOMPUTER</h2>
+        <p class="comic-hero-sub" style="font-size: 1.02rem;">PILIH TINGKAT KESULITAN AI</p>
+      </div>
+
+      <div class="comic-card">
+        <label class="comic-label" for="inputAIName">NAMA KAMU (PUTIH)</label>
+        <input type="text" id="inputAIName" class="comic-input" placeholder="NAMA KAMU" maxlength="14" value="PEMAIN" />
+        <label class="comic-label">PERATURAN PERMAINAN</label>
+        <div class="rule-toggle-grid" data-rule-group="ai">
+          <button type="button" class="rule-btn active-rule" data-group="ai" data-rule="classic">CATUR</button>
+          <button type="button" class="rule-btn" data-group="ai" data-rule="dambas">DAMBAS</button>
+          <button type="button" class="rule-btn" data-group="ai" data-rule="checkers">CHECKERS</button>
+        </div>
+
+        <button type="button" id="btnAIEasy" class="comic-btn btn-block btn-lg btn-neutral">
+          MUDAH
+        </button>
+        <button type="button" id="btnAIMedium" class="comic-btn btn-block btn-lg btn-secondary">
+          SEDANG
+        </button>
+        <button type="button" id="btnAIHard" class="comic-btn btn-block btn-lg btn-primary">
+          SULIT (MINIMAX)
+        </button>
+
+        <button type="button" id="btnBackAI" class="comic-btn btn-block btn-ink" style="margin-top: 4px; margin-bottom: 0;">
+          KEMBALI KE MENU
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. ARENA GAME UTAMA ==================== -->
+    <section id="screenGame" class="screen">
+      <!-- Top Bar -->
+      <header class="game-topbar">
+        <div class="topbar-brand">HABZ GAMES</div>
+        <div class="topbar-actions">
+          <span id="badgeRoomCode" class="room-pill">ROOM: ----</span>
+          <button type="button" id="btnOpenRoomChat" class="comic-btn btn-xs btn-ink" style="display: none;">
+            CHAT <span id="roomChatDot" class="badge-dot" style="display:none;"></span>
+          </button>
+          <button type="button" id="btnOpenSettings" class="comic-btn btn-xs btn-secondary">SETELAN</button>
+          <button type="button" id="btnExitGame" class="comic-btn btn-xs btn-primary">MENU</button>
+        </div>
+      </header>
+
+      <!-- Status Bar Merah -->
+      <div id="statusBar" class="status-banner">GILIRAN PUTIH</div>
+
+      <!-- Kartu Pemain Atas -->
+      <div id="topPlayerCard" class="player-card">
+        <div class="player-left">
+          <span id="topColorChip" class="color-chip is-black"></span>
+          <div class="player-meta">
+            <div class="player-top-controls" id="topActions">
+              <button type="button" id="btnHintTop" class="comic-btn btn-micro btn-secondary">IDE</button>
+              <button type="button" id="btnResignTop" class="comic-btn btn-micro btn-primary" style="display: none;">MENYERAH</button>
+              <button type="button" id="btnUndoTop" class="comic-btn btn-micro btn-neutral">ULANG</button>
+            </div>
+            <div class="player-name-line">
+              <span id="topPlayerName" class="player-name">HITAM</span>
+              <span id="topTurnPill" class="turn-pill">TUNGGU</span>
+            </div>
+            <div id="topCapturedStrip" class="captured-strip"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Papan Catur 3D SVG Grid -->
+      <div class="board-stage">
+        <div id="boardWrap" class="board-3d-frame">
+          <div id="chessGrid" class="chess-grid"></div>
+        </div>
+      </div>
+
+      <!-- Kartu Pemain Bawah -->
+      <div id="bottomPlayerCard" class="player-card active-turn">
+        <div class="player-left">
+          <span id="bottomColorChip" class="color-chip is-white"></span>
+          <div class="player-meta">
+            <div class="player-top-controls" id="bottomActions">
+              <button type="button" id="btnHintBottom" class="comic-btn btn-micro btn-secondary">IDE</button>
+              <button type="button" id="btnResignBottom" class="comic-btn btn-micro btn-primary" style="display: none;">MENYERAH</button>
+              <button type="button" id="btnUndoBottom" class="comic-btn btn-micro btn-neutral">ULANG</button>
+            </div>
+            <div class="player-name-line">
+              <span id="bottomPlayerName" class="player-name">PUTIH</span>
+              <span id="bottomTurnPill" class="turn-pill">GILIRAN</span>
+            </div>
+            <div id="bottomCapturedStrip" class="captured-strip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== MODAL PROMOSI PION (CATUR BIASA) ==================== -->
+  <div id="modalPromotion" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 class="modal-title">PROMOSI PION</h3>
+      <p class="modal-desc">PILIH PERWIRA PENGGANTI PION:</p>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+        <button type="button" class="comic-btn btn-secondary promo-choice-btn" data-promo="q" style="flex-direction: column; padding: 8px 4px; font-size: 0.9rem;">
+          <span id="promoIconQ" style="width: 34px; height: 34px; display: block;"></span>
+          <span>MENTERI</span>
+        </button>
+        <button type="button" class="comic-btn btn-neutral promo-choice-btn" data-promo="r" style="flex-direction: column; padding: 8px 4px; font-size: 0.9rem;">
+          <span id="promoIconR" style="width: 34px; height: 34px; display: block;"></span>
+          <span>BENTENG</span>
+        </button>
+        <button type="button" class="comic-btn btn-neutral promo-choice-btn" data-promo="b" style="flex-direction: column; padding: 8px 4px; font-size: 0.9rem;">
+          <span id="promoIconB" style="width: 34px; height: 34px; display: block;"></span>
+          <span>GAJAH</span>
+        </button>
+        <button type="button" class="comic-btn btn-neutral promo-choice-btn" data-promo="n" style="flex-direction: column; padding: 8px 4px; font-size: 0.9rem;">
+          <span id="promoIconN" style="width: 34px; height: 34px; display: block;"></span>
+          <span>KUDA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SETELAN ==================== -->
+  <div id="modalSettings" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 class="modal-title">SETELAN PAPAN</h3>
+      <p class="modal-desc">PILIH TEMA WARNA PAPAN & OPSI:</p>
+
+      <div class="theme-grid">
+        <button type="button" class="theme-option theme-option-wide active-theme" data-theme="bw">
+          <span class="swatch-pair">
+            <span class="swatch-half" style="background:#FFFFFF;"></span>
+            <span class="swatch-half" style="background:#1F242D;"></span>
+          </span>
+          HITAM PUTIH (DEFAULT)
+        </button>
+        <button type="button" class="theme-option" data-theme="green">
+          <span class="swatch-pair">
+            <span class="swatch-half" style="background:#F5ECD8;"></span>
+            <span class="swatch-half" style="background:#2E7D32;"></span>
+          </span>
+          HIJAU
+        </button>
+        <button type="button" class="theme-option" data-theme="blue">
+          <span class="swatch-pair">
+            <span class="swatch-half" style="background:#F5ECD8;"></span>
+            <span class="swatch-half" style="background:#1E5AA8;"></span>
+          </span>
+          BIRU
+        </button>
+        <button type="button" class="theme-option" data-theme="brown">
+          <span class="swatch-pair">
+            <span class="swatch-half" style="background:#F5ECD8;"></span>
+            <span class="swatch-half" style="background:#7A4928;"></span>
+          </span>
+          COKLAT
+        </button>
+        <button type="button" class="theme-option" data-theme="purple">
+          <span class="swatch-pair">
+            <span class="swatch-half" style="background:#F5ECD8;"></span>
+            <span class="swatch-half" style="background:#6D28D9;"></span>
+          </span>
+          UNGU
+        </button>
+      </div>
+
+      <div class="settings-toggles">
+        <button type="button" id="btnToggleSound" class="comic-btn btn-xs btn-secondary">SUARA: ON</button>
+        <button type="button" id="btnFlipBoard" class="comic-btn btn-xs btn-neutral">PUTAR PAPAN</button>
+      </div>
+
+      <button type="button" id="btnModalNewGame" class="comic-btn btn-block btn-primary">
+        ULANG GAME BARU
+      </button>
+
+      <button type="button" id="btnCloseSettings" class="comic-btn btn-block btn-neutral" style="margin-bottom: 0;">
+        TUTUP
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ALERT KOMIK ==================== -->
+  <div id="modalAlert" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="alertTitle" class="modal-title">INFO</h3>
+      <p id="alertMessage" class="modal-desc">PESAN</p>
+      <div id="alertButtons"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI UNDO MABAR ==================== -->
+  <div id="modalUndoRequest" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 class="modal-title">PERMINTAAN ULANG</h3>
+      <p id="undoRequestDesc" class="modal-desc">LAWAN MEMINTA MENGULANG LANGKAH TERAKHIR. SETUJU?</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button type="button" id="btnAcceptUndo" class="comic-btn btn-secondary">SETUJU</button>
+        <button type="button" id="btnRejectUndo" class="comic-btn btn-primary">TOLAK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PROFIL & FOTO ==================== -->
+  <div id="modalProfile" class="modal-backdrop">
+    <div class="modal-box" style="text-align: left; max-height: 90dvh; overflow-y: auto;">
+      <h3 class="modal-title" style="text-align: center;">PROFIL SAYA</h3>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+        <div id="profilePreviewAvatar" class="profile-avatar" style="width: 56px; height: 56px; font-size: 1.55rem;">?</div>
+        <div style="flex: 1; min-width: 0;">
+          <label class="comic-label" for="inputProfileName">NAMA PANGGILAN</label>
+          <input type="text" id="inputProfileName" class="comic-input" maxlength="14" style="margin-bottom: 0;" />
+          <div id="profileEmailMeta" class="profile-submeta">-</div>
+        </div>
+      </div>
+
+      <div class="profile-stats-grid">
+        <div class="profile-stat-box">
+          <div id="statElo" class="profile-stat-val">1200</div>
+          <div class="profile-stat-lbl">ELO</div>
+        </div>
+        <div class="profile-stat-box">
+          <div id="statWins" class="profile-stat-val">0</div>
+          <div class="profile-stat-lbl">MENANG</div>
+        </div>
+        <div class="profile-stat-box">
+          <div id="statDraws" class="profile-stat-val">0</div>
+          <div class="profile-stat-lbl">SERI</div>
+        </div>
+        <div class="profile-stat-box">
+          <div id="statLosses" class="profile-stat-val">0</div>
+          <div class="profile-stat-lbl">KALAH</div>
+        </div>
+      </div>
+
+      <label class="comic-label" for="inputProfileBio">BIO / MOTTO SINGKAT</label>
+      <textarea id="inputProfileBio" class="profile-bio-input" maxlength="90" placeholder="Contoh: Raja Dambas & Catur 3D"></textarea>
+
+      <label class="comic-label" for="selectFavoriteRule">MODE FAVORIT</label>
+      <select id="selectFavoriteRule" class="comic-input">
+        <option value="classic">CATUR BIASA</option>
+        <option value="dambas">DAMBAS</option>
+        <option value="checkers">CHECKERS</option>
+      </select>
+
+      <label class="comic-label">PILIH AVATAR CEPAT</label>
+      <div class="avatar-presets" id="avatarPresets">
+        <button type="button" class="avatar-preset-btn" data-preset="♛">♛<span>RAJA</span></button>
+        <button type="button" class="avatar-preset-btn" data-preset="♞">♞<span>KUDA</span></button>
+        <button type="button" class="avatar-preset-btn" data-preset="⚡">⚡<span>KILAT</span></button>
+        <button type="button" class="avatar-preset-btn" data-preset="🔥">🔥<span>API</span></button>
+      </div>
+
+      <label class="comic-label" for="inputProfilePhotoFile">FOTO PROFIL (AUTO-KOMPRES)</label>
+      <div class="profile-photo-row">
+        <input type="file" id="inputProfilePhotoFile" accept="image/*" class="comic-input" style="padding: 6px; font-size: 0.78rem;" />
+        <button type="button" id="btnRemovePhoto" class="comic-btn btn-xs btn-neutral">HAPUS FOTO</button>
+      </div>
+
+      <div id="profileErrorBox" class="auth-error"></div>
+
+      <button type="button" id="btnSaveProfile" class="comic-btn btn-block btn-secondary">SIMPAN PROFIL</button>
+      <button type="button" id="btnLogoutFromProfile" class="comic-btn btn-block btn-primary">KELUAR AKUN</button>
+      <button type="button" id="btnCloseProfile" class="comic-btn btn-block btn-neutral" style="margin-bottom: 0;">TUTUP</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CHAT (GLOBAL & MABAR) ==================== -->
+  <div id="modalChat" class="modal-backdrop">
+    <div class="modal-box chat-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 id="chatModalTitle" class="modal-title" style="margin:0; font-size:1.5rem;">CHAT GLOBAL</h3>
+        <button type="button" id="btnCloseChat" class="comic-btn btn-xs btn-primary">TUTUP</button>
+      </div>
+
+      <div id="chatMessagesList" class="chat-messages"></div>
+
+      <form id="chatSendForm" class="chat-form">
+        <input type="text" id="chatInputText" class="comic-input" placeholder="Tulis pesan..." maxlength="200" autocomplete="off" />
+        <button type="button" id="btnSendChat" class="comic-btn btn-xs btn-secondary" style="padding: 0 12px;">KIRIM</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LIHAT FOTO PROFIL SAJA ==================== -->
+  <div id="modalPhotoViewer" class="modal-backdrop">
+    <div class="photo-viewer-box">
+      <img id="photoViewerImg" class="photo-viewer-img" alt="Foto Profil" />
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. INISIALISASI FIREBASE REALTIME DATABASE
+         ======================================================================== */
+      let db = null;
+      let auth = null;
+      let currentUser = null;
+      let isLocalGuestSession = false;
+      let authMode = 'login';
+      let userProfile = {
+        displayName: 'PEMAIN',
+        photoURL: '',
+        avatarPreset: '♛',
+        bio: '',
+        favoriteRule: 'classic',
+        elo: 1200,
+        wins: 0,
+        draws: 0,
+        losses: 0
+      };
+      let chatScope = 'global';
+      let activeChatRef = null;
+      let globalChatPreviewRef = null;
+      let lastGlobalChatKey = null;
+      let lastRoomChatKey = null;
+      let lastChatSendAt = 0;
+
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyDFq2g8INrxq1oxplrBcwxSaS2KjgApiEg",
+          authDomain: "project-by-habz.firebaseapp.com",
+          databaseURL: "https://project-by-habz-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "project-by-habz",
+          storageBucket: "project-by-habz.firebasestorage.app",
+          messagingSenderId: "750498703619",
+          appId: "1:750498703619:web:ca756ee11eccf7abda6136",
+          measurementId: "G-SXS2B63DGP"
+        };
+        if (typeof firebase !== 'undefined') {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          db = firebase.database();
+          if (typeof firebase.auth === 'function') {
+            auth = firebase.auth();
+          }
+        }
+      } catch (e) {
+        db = null;
+        auth = null;
+      }
+
+      /* ========================================================================
+         2. EFEK SUARA WEB AUDIO API (TANPA URL EKSTERNAL)
+         ======================================================================== */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'move') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(190, now + 0.08);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'capture') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(85, now + 0.14);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === 'win') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554.37, now + 0.1);
+            osc.frequency.setValueAtTime(659.25, now + 0.2);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now);
+            osc.stop(now + 0.42);
+          }
+        } catch (e) {}
+      }
+
+      /* ========================================================================
+         3. RENDER SVG BIDAK CATUR & KEPING CHECKERS 3D COMIC KONTRAS TINGGI
+         ======================================================================== */
+      let svgUidCounter = 0;
+
+      function getComicPieceSVG(color, type, isDam) {
+        svgUidCounter += 1;
+        const uid = svgUidCounter;
+        const isWhite = (color === 'w');
+
+        const cTop = isWhite ? '#FFFDF8' : '#434956';
+        const cMid = isWhite ? '#EDE0C8' : '#232730';
+        const cDark = isWhite ? '#C9B592' : '#111318';
+        const cRim = isWhite ? '#FFFFFF' : '#7D879C';
+        const ink = '#141414';
+        const innerLine = isWhite ? '#5C4D3C' : '#9AA4B8';
+
+        if (type === 'c') {
+          const gradBody = `ckBody_${uid}`;
+          const gradSide = `ckSide_${uid}`;
+          const gradGold = `ckGold_${uid}`;
+
+          const ridges = [14, 18, 22, 26, 30, 34, 38, 42, 46, 50]
+            .map(x => `<line x1="${x}" y1="32" x2="${x}" y2="43" stroke="${isWhite ? '#9C8768' : '#090A0D'}" stroke-width="1.5" stroke-linecap="round"/>`)
+            .join('');
+
+          const kingCrown = isDam
+            ? `<defs>
+                 <linearGradient id="${gradGold}" x1="0%" y1="0%" x2="0%" y2="100%">
+                   <stop offset="0%" stop-color="#FFE066"/>
+                   <stop offset="55%" stop-color="#FCC419"/>
+                   <stop offset="100%" stop-color="#E67700"/>
+                 </linearGradient>
+               </defs>
+               <path d="M19 32 L21.5 19 L27.5 25 L32 16 L36.5 25 L42.5 19 L45 32 Z" fill="url(#${gradGold})" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+               <rect x="19" y="32" width="26" height="4.2" rx="2" fill="url(#${gradGold})" stroke="${ink}" stroke-width="2.2"/>
+               <circle cx="21.5" cy="18.2" r="1.8" fill="#FFF3BF" stroke="${ink}" stroke-width="1.4"/>
+               <circle cx="32" cy="15.2" r="2.1" fill="#FFF3BF" stroke="${ink}" stroke-width="1.4"/>
+               <circle cx="42.5" cy="18.2" r="1.8" fill="#FFF3BF" stroke="${ink}" stroke-width="1.4"/>`
+            : `<ellipse cx="32" cy="27" rx="14.5" ry="11.2" fill="none" stroke="${innerLine}" stroke-width="2.1"/>
+               <ellipse cx="32" cy="27" rx="8.5" ry="6.4" fill="${cDark}" stroke="${innerLine}" stroke-width="1.8"/>
+               <path d="M16 22 A18 13 0 0 1 44 19" fill="none" stroke="${cRim}" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>`;
+
+          return `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${gradBody}" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="${cTop}"/>
+                <stop offset="55%" stop-color="${cMid}"/>
+                <stop offset="100%" stop-color="${cDark}"/>
+              </linearGradient>
+              <linearGradient id="${gradSide}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="${cDark}"/>
+                <stop offset="35%" stop-color="${cMid}"/>
+                <stop offset="75%" stop-color="${cDark}"/>
+                <stop offset="100%" stop-color="#090A0D"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="32" cy="51" rx="24" ry="8.5" fill="rgba(0,0,0,0.42)"/>
+            <path d="M10 27 L10 38 A22 16 0 0 0 54 38 L54 27 Z" fill="url(#${gradSide})" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
+            ${ridges}
+            <ellipse cx="32" cy="27" rx="22" ry="16.5" fill="url(#${gradBody})" stroke="${ink}" stroke-width="2.8"/>
+            <ellipse cx="32" cy="27" rx="18.2" ry="13.4" fill="none" stroke="${cRim}" stroke-width="1.3" opacity="0.65"/>
+            ${kingCrown}
+          </svg>`;
+        }
+
+        const gMain = `pcMain_${uid}`;
+        const gBase = `pcBase_${uid}`;
+        const gAccent = `pcAcc_${uid}`;
+
+        const defs = `<defs>
+          <linearGradient id="${gMain}" x1="18%" y1="5%" x2="88%" y2="95%">
+            <stop offset="0%" stop-color="${cTop}"/>
+            <stop offset="52%" stop-color="${cMid}"/>
+            <stop offset="100%" stop-color="${cDark}"/>
+          </linearGradient>
+          <linearGradient id="${gBase}" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="${cMid}"/>
+            <stop offset="32%" stop-color="${cTop}"/>
+            <stop offset="72%" stop-color="${cMid}"/>
+            <stop offset="100%" stop-color="${cDark}"/>
+          </linearGradient>
+          <linearGradient id="${gAccent}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FFE066"/>
+            <stop offset="100%" stop-color="#E67700"/>
+          </linearGradient>
+        </defs>`;
+
+        const shadowAndPedestal = (widthTop, widthBot) => {
+          const x1T = 32 - widthTop;
+          const x2T = 32 + widthTop;
+          const x1B = 32 - widthBot;
+          const x2B = 32 + widthBot;
+          return `
+            <ellipse cx="32" cy="57" rx="${widthBot + 2}" ry="4.5" fill="rgba(0,0,0,0.42)"/>
+            <path d="M${x1B} 55 L${x1B + 2} 50 L${x2B - 2} 50 L${x2B} 55 Z" fill="url(#${gBase})" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+            <rect x="${x1T}" y="46" width="${widthTop * 2}" height="4.5" rx="2.2" fill="url(#${gBase})" stroke="${ink}" stroke-width="2.4"/>
+          `;
+        };
+
+        const sculptures = {
+          p: `
+            ${shadowAndPedestal(13, 16)}
+            <path d="M21 46 C22 37, 25 31, 26.5 27 L37.5 27 C39 31, 42 37, 43 46 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="23.5" y="24.5" width="17" height="3.8" rx="1.9" fill="url(#${gBase})" stroke="${ink}" stroke-width="2.3"/>
+            <circle cx="32" cy="17.5" r="8.2" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5"/>
+            <path d="M27.5 14.5 A5.5 5.5 0 0 1 33 11.8" fill="none" stroke="${cRim}" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M25.5 43 Q32 41.5 38.5 43" fill="none" stroke="${innerLine}" stroke-width="1.6" stroke-linecap="round"/>
+          `,
+          r: `
+            ${shadowAndPedestal(15, 18)}
+            <path d="M20.5 46 L23 24 L41 24 L43.5 46 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="22.2" y1="32" x2="41.8" y2="32" stroke="${innerLine}" stroke-width="1.6"/>
+            <line x1="21.4" y1="39" x2="42.6" y2="39" stroke="${innerLine}" stroke-width="1.6"/>
+            <line x1="32" y1="24" x2="32" y2="32" stroke="${innerLine}" stroke-width="1.5"/>
+            <line x1="27" y1="32" x2="27" y2="39" stroke="${innerLine}" stroke-width="1.5"/>
+            <line x1="37" y1="32" x2="37" y2="39" stroke="${innerLine}" stroke-width="1.5"/>
+            <path d="M18.5 24 L18.5 13 L23.5 13 L23.5 17 L28.5 17 L28.5 13 L35.5 13 L35.5 17 L40.5 17 L40.5 13 L45.5 13 L45.5 24 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="21" y1="21" x2="43" y2="21" stroke="${cRim}" stroke-width="1.6" stroke-linecap="round"/>
+          `,
+          n: `
+            ${shadowAndPedestal(15, 18)}
+            <path d="M20 46 C20 36, 22 27, 25 21 L22 15 L27.5 15.5 L30.5 10.5 L33.5 15 C41 16, 46 21, 46.5 27.5 C46.8 30.5, 43.5 32.5, 39.5 31.5 L35.5 30 C35 34, 38.5 39, 43 46 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M24 22 C21.5 27, 21 34, 22.5 42" fill="none" stroke="${innerLine}" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M26.5 18 C24.5 23, 24 29, 25 35" fill="none" stroke="${cRim}" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="33.5" cy="19.5" r="2.1" fill="${ink}"/>
+            <circle cx="34.1" cy="18.9" r="0.7" fill="#FFFFFF"/>
+            <circle cx="43.2" cy="27.2" r="1.3" fill="${ink}"/>
+          `,
+          b: `
+            ${shadowAndPedestal(15, 18)}
+            <path d="M20.5 46 C21.5 38, 24.5 33, 25.5 29 L38.5 29 C39.5 33, 42.5 38, 43.5 46 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="22.5" y="26.2" width="19" height="3.8" rx="1.9" fill="url(#${gBase})" stroke="${ink}" stroke-width="2.3"/>
+            <path d="M24 26.2 C22 19, 25.5 13, 32 10.5 C38.5 13, 42 19, 40 26.2 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="32" cy="7.5" r="3.1" fill="url(#${gAccent})" stroke="${ink}" stroke-width="2.2"/>
+            <path d="M33.5 15.5 L28.5 21.5" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M26.5 18 A8 8 0 0 1 30.5 13" fill="none" stroke="${cRim}" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          q: `
+            ${shadowAndPedestal(16, 19)}
+            <path d="M20 46 C21.5 37, 24.5 32, 25.5 27 L38.5 27 C39.5 32, 42.5 37, 44 46 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="22" y="24" width="20" height="3.8" rx="1.9" fill="url(#${gBase})" stroke="${ink}" stroke-width="2.3"/>
+            <path d="M22.5 24 L17.5 12.5 L24.5 18.5 L28 10.5 L32 18 L36 10.5 L39.5 18.5 L46.5 12.5 L41.5 24 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="17" cy="11.2" r="2.2" fill="url(#${gAccent})" stroke="${ink}" stroke-width="1.8"/>
+            <circle cx="28" cy="9.2" r="2.2" fill="url(#${gAccent})" stroke="${ink}" stroke-width="1.8"/>
+            <circle cx="36" cy="9.2" r="2.2" fill="url(#${gAccent})" stroke="${ink}" stroke-width="1.8"/>
+            <circle cx="47" cy="11.2" r="2.2" fill="url(#${gAccent})" stroke="${ink}" stroke-width="1.8"/>
+            <path d="M24 42 Q32 40 40 42" fill="none" stroke="${innerLine}" stroke-width="1.6" stroke-linecap="round"/>
+          `,
+          k: `
+            ${shadowAndPedestal(16, 19)}
+            <path d="M19.5 46 C21 37, 24 31, 25 26.5 L39 26.5 C40 31, 43 37, 44.5 46 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="21.5" y="23.5" width="21" height="3.8" rx="1.9" fill="url(#${gBase})" stroke="${ink}" stroke-width="2.3"/>
+            <path d="M22.5 23.5 L20 15.5 L27.5 18 L32 13.5 L36.5 18 L44 15.5 L41.5 23.5 Z" fill="url(#${gMain})" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M30 4.5 H34 V8 H37.5 V11.5 H34 V14.5 H30 V11.5 H26.5 V8 H30 Z" fill="url(#${gAccent})" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round"/>
+            <line x1="32" y1="27.5" x2="32" y2="44.5" stroke="${innerLine}" stroke-width="1.7" stroke-linecap="round"/>
+          `
+        };
+
+        return `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          ${defs}
+          ${sculptures[type] || sculptures.p}
+        </svg>`;
+      }
+
+      /* ========================================================================
+         4A. MESIN CATUR DAMBAS
+         ======================================================================== */
+      class DambasChessEngine {
+        constructor() {
+          this.reset();
+        }
+
+        reset() {
+          const backBlack = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+          const backWhite = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+          this.boardGrid = Array.from({ length: 8 }, () => Array(8).fill(null));
+
+          for (let c = 0; c < 8; c++) {
+            this.boardGrid[0][c] = { type: backBlack[c], color: 'b', dam: false };
+            this.boardGrid[1][c] = { type: 'p', color: 'b', dam: false };
+            this.boardGrid[6][c] = { type: 'p', color: 'w', dam: false };
+            this.boardGrid[7][c] = { type: backWhite[c], color: 'w', dam: false };
+          }
+          this.currentTurn = 'w';
+          this.chainSquare = null;
+          this.moveList = [];
+        }
+
+        inBounds(r, c) {
+          return r >= 0 && r < 8 && c >= 0 && c < 8;
+        }
+
+        sqToRC(sq) {
+          if (!sq || sq.length < 2) return null;
+          const c = sq.charCodeAt(0) - 97;
+          const r = 8 - parseInt(sq[1], 10);
+          return this.inBounds(r, c) ? { r, c } : null;
+        }
+
+        rcToSq(r, c) {
+          return String.fromCharCode(97 + c) + (8 - r);
+        }
+
+        board() {
+          return this.boardGrid;
+        }
+
+        turn() {
+          return this.currentTurn;
+        }
+
+        get(sq) {
+          const rc = this.sqToRC(sq);
+          if (!rc) return null;
+          return this.boardGrid[rc.r][rc.c];
+        }
+
+        in_check() { return false; }
+        in_checkmate() { return false; }
+        in_stalemate() { return false; }
+        in_draw() { return false; }
+
+        hasNoPieces() {
+          let wCount = 0;
+          let bCount = 0;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const p = this.boardGrid[r][c];
+              if (p && p.color === 'w') wCount++;
+              if (p && p.color === 'b') bCount++;
+            }
+          }
+          return wCount === 0 || bCount === 0;
+        }
+
+        game_over() {
+          return this.hasNoPieces() || this.generateAllLegalMoves().length === 0;
+        }
+
+        isMandatoryCaptureActive() {
+          return false;
+        }
+
+        getAllowedDirections(piece) {
+          const forwardDir = piece.color === 'w' ? -1 : 1;
+          if (piece.dam) {
+            return [
+              [-1, 0], [1, 0], [0, -1], [0, 1],
+              [-1, -1], [-1, 1], [1, -1], [1, 1]
+            ];
+          }
+          return [
+            [forwardDir, 0],
+            [forwardDir, -1],
+            [forwardDir, 1]
+          ];
+        }
+
+        getPieceCaptures(r, c) {
+          const piece = this.boardGrid[r][c];
+          if (!piece) return [];
+          const moves = [];
+          const fromSq = this.rcToSq(r, c);
+          const oppColor = piece.color === 'w' ? 'b' : 'w';
+          const dirs = this.getAllowedDirections(piece);
+
+          for (const [dr, dc] of dirs) {
+            const mr = r + dr;
+            const mc = c + dc;
+            const lr = r + dr * 2;
+            const lc = c + dc * 2;
+            if (!this.inBounds(lr, lc)) continue;
+
+            const midCell = this.boardGrid[mr][mc];
+            if (midCell && midCell.color === oppColor && this.boardGrid[lr][lc] === null) {
+              moves.push({
+                from: fromSq,
+                to: this.rcToSq(lr, lc),
+                captured: midCell.type,
+                capturedSq: this.rcToSq(mr, mc),
+                flags: 'c'
+              });
+            }
+          }
+          return moves;
+        }
+
+        getPieceQuietMoves(r, c) {
+          const piece = this.boardGrid[r][c];
+          if (!piece) return [];
+          const moves = [];
+          const fromSq = this.rcToSq(r, c);
+          const dirs = this.getAllowedDirections(piece);
+
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (this.inBounds(nr, nc) && this.boardGrid[nr][nc] === null) {
+              moves.push({
+                from: fromSq,
+                to: this.rcToSq(nr, nc),
+                captured: null,
+                flags: 'n'
+              });
+            }
+          }
+          return moves;
+        }
+
+        generateAllLegalMoves() {
+          const allCaptures = [];
+          const allQuiet = [];
+
+          if (this.chainSquare) {
+            const rc = this.sqToRC(this.chainSquare);
+            if (rc) {
+              const p = this.boardGrid[rc.r][rc.c];
+              if (p && p.color === this.currentTurn) {
+                return this.getPieceCaptures(rc.r, rc.c);
+              }
+            }
+            this.chainSquare = null;
+          }
+
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const p = this.boardGrid[r][c];
+              if (!p || p.color !== this.currentTurn) continue;
+              const caps = this.getPieceCaptures(r, c);
+              if (caps.length > 0) {
+                allCaptures.push(...caps);
+              }
+              allQuiet.push(...this.getPieceQuietMoves(r, c));
+            }
+          }
+
+          return [...allCaptures, ...allQuiet];
+        }
+
+        endChainTurn() {
+          if (!this.chainSquare) return false;
+          this.chainSquare = null;
+          this.currentTurn = this.currentTurn === 'w' ? 'b' : 'w';
+          return true;
+        }
+
+        moves(opts) {
+          const all = this.generateAllLegalMoves();
+          if (opts && opts.square) {
+            return all.filter(m => m.from === opts.square);
+          }
+          return all;
+        }
+
+        move(moveObj) {
+          if (!moveObj || !moveObj.from || !moveObj.to) return null;
+          const legal = this.generateAllLegalMoves();
+          const chosen = legal.find(m => m.from === moveObj.from && m.to === moveObj.to);
+          if (!chosen) return null;
+
+          const fromRC = this.sqToRC(chosen.from);
+          const toRC = this.sqToRC(chosen.to);
+          const movingPiece = { ...this.boardGrid[fromRC.r][fromRC.c] };
+
+          if (chosen.capturedSq) {
+            const capRC = this.sqToRC(chosen.capturedSq);
+            this.boardGrid[capRC.r][capRC.c] = null;
+          }
+
+          this.boardGrid[fromRC.r][fromRC.c] = null;
+
+          let justPromoted = false;
+          if (!movingPiece.dam && ((movingPiece.color === 'w' && toRC.r === 0) || (movingPiece.color === 'b' && toRC.r === 7))) {
+            movingPiece.dam = true;
+            justPromoted = true;
+          }
+          this.boardGrid[toRC.r][toRC.c] = movingPiece;
+
+          let keepTurn = false;
+          if (chosen.captured && !justPromoted) {
+            const nextCaps = this.getPieceCaptures(toRC.r, toRC.c);
+            if (nextCaps.length > 0) {
+              this.chainSquare = chosen.to;
+              keepTurn = true;
+            } else {
+              this.chainSquare = null;
+            }
+          } else {
+            this.chainSquare = null;
+          }
+
+          if (!keepTurn) {
+            this.currentTurn = this.currentTurn === 'w' ? 'b' : 'w';
+          }
+
+          const record = {
+            color: movingPiece.color,
+            from: chosen.from,
+            to: chosen.to,
+            piece: movingPiece.type,
+            captured: chosen.captured || null,
+            flags: chosen.flags,
+            chainContinued: keepTurn
+          };
+          this.moveList.push(record);
+          return record;
+        }
+
+        serializeState() {
+          const compactRows = this.boardGrid.map(row =>
+            row.map(cell => {
+              if (!cell) return '.';
+              const code = cell.color === 'w' ? cell.type.toUpperCase() : cell.type.toLowerCase();
+              return cell.dam ? code + '+' : code;
+            }).join(',')
+          );
+          return JSON.stringify({
+            v: 2,
+            g: compactRows,
+            t: this.currentTurn,
+            c: this.chainSquare
+          });
+        }
+
+        fen() {
+          return this.serializeState();
+        }
+
+        load(stateStr) {
+          try {
+            const parsed = typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr;
+            if (parsed && Array.isArray(parsed.g)) {
+              this.boardGrid = parsed.g.map(rowStr =>
+                rowStr.split(',').map(token => {
+                  if (!token || token === '.') return null;
+                  const isDam = token.endsWith('+');
+                  const ch = isDam ? token.slice(0, -1) : token;
+                  const isWhite = ch === ch.toUpperCase();
+                  return {
+                    type: ch.toLowerCase(),
+                    color: isWhite ? 'w' : 'b',
+                    dam: isDam
+                  };
+                })
+              );
+              this.currentTurn = parsed.t || 'w';
+              this.chainSquare = parsed.c || null;
+              return true;
+            }
+          } catch (e) {
+            return false;
+          }
+          return false;
+        }
+      }
+
+      /* ========================================================================
+         4B. MESIN CHECKERS KLASIK
+         ======================================================================== */
+      class CheckersEngine {
+        constructor() {
+          this.reset();
+        }
+
+        reset() {
+          this.boardGrid = Array.from({ length: 8 }, () => Array(8).fill(null));
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const isDark = ((r + c) % 2 === 1);
+              if (!isDark) continue;
+              if (r <= 2) {
+                this.boardGrid[r][c] = { type: 'c', color: 'b', dam: false };
+              } else if (r >= 5) {
+                this.boardGrid[r][c] = { type: 'c', color: 'w', dam: false };
+              }
+            }
+          }
+          this.currentTurn = 'w';
+          this.chainSquare = null;
+          this.moveList = [];
+        }
+
+        inBounds(r, c) {
+          return r >= 0 && r < 8 && c >= 0 && c < 8;
+        }
+
+        sqToRC(sq) {
+          if (!sq || sq.length < 2) return null;
+          const c = sq.charCodeAt(0) - 97;
+          const r = 8 - parseInt(sq[1], 10);
+          return this.inBounds(r, c) ? { r, c } : null;
+        }
+
+        rcToSq(r, c) {
+          return String.fromCharCode(97 + c) + (8 - r);
+        }
+
+        board() { return this.boardGrid; }
+        turn() { return this.currentTurn; }
+
+        get(sq) {
+          const rc = this.sqToRC(sq);
+          if (!rc) return null;
+          return this.boardGrid[rc.r][rc.c];
+        }
+
+        in_check() { return false; }
+        in_checkmate() { return false; }
+        in_stalemate() { return false; }
+        in_draw() { return false; }
+
+        hasNoPieces() {
+          let wCount = 0;
+          let bCount = 0;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const p = this.boardGrid[r][c];
+              if (p && p.color === 'w') wCount++;
+              if (p && p.color === 'b') bCount++;
+            }
+          }
+          return wCount === 0 || bCount === 0;
+        }
+
+        game_over() {
+          return this.hasNoPieces() || this.generateAllLegalMoves().length === 0;
+        }
+
+        isMandatoryCaptureActive() {
+          return this.generateAllLegalMoves().some(m => Boolean(m.captured));
+        }
+
+        getAllowedDirections(piece) {
+          const forwardDir = piece.color === 'w' ? -1 : 1;
+          if (piece.dam) {
+            return [
+              [-1, -1], [-1, 1], [1, -1], [1, 1]
+            ];
+          }
+          return [
+            [forwardDir, -1],
+            [forwardDir, 1]
+          ];
+        }
+
+        getPieceCaptures(r, c) {
+          const piece = this.boardGrid[r][c];
+          if (!piece) return [];
+          const moves = [];
+          const fromSq = this.rcToSq(r, c);
+          const oppColor = piece.color === 'w' ? 'b' : 'w';
+          const dirs = this.getAllowedDirections(piece);
+
+          for (const [dr, dc] of dirs) {
+            const mr = r + dr;
+            const mc = c + dc;
+            const lr = r + dr * 2;
+            const lc = c + dc * 2;
+            if (!this.inBounds(lr, lc)) continue;
+
+            const midCell = this.boardGrid[mr][mc];
+            if (midCell && midCell.color === oppColor && this.boardGrid[lr][lc] === null) {
+              moves.push({
+                from: fromSq,
+                to: this.rcToSq(lr, lc),
+                captured: midCell.type,
+                capturedSq: this.rcToSq(mr, mc),
+                flags: 'c'
+              });
+            }
+          }
+          return moves;
+        }
+
+        getPieceQuietMoves(r, c) {
+          const piece = this.boardGrid[r][c];
+          if (!piece) return [];
+          const moves = [];
+          const fromSq = this.rcToSq(r, c);
+          const dirs = this.getAllowedDirections(piece);
+
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (this.inBounds(nr, nc) && this.boardGrid[nr][nc] === null) {
+              moves.push({
+                from: fromSq,
+                to: this.rcToSq(nr, nc),
+                captured: null,
+                flags: 'n'
+              });
+            }
+          }
+          return moves;
+        }
+
+        generateAllLegalMoves() {
+          const allCaptures = [];
+          const allQuiet = [];
+
+          if (this.chainSquare) {
+            const rc = this.sqToRC(this.chainSquare);
+            if (rc) {
+              const p = this.boardGrid[rc.r][rc.c];
+              if (p && p.color === this.currentTurn) {
+                return this.getPieceCaptures(rc.r, rc.c);
+              }
+            }
+            this.chainSquare = null;
+          }
+
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const p = this.boardGrid[r][c];
+              if (!p || p.color !== this.currentTurn) continue;
+              const caps = this.getPieceCaptures(r, c);
+              if (caps.length > 0) {
+                allCaptures.push(...caps);
+              } else if (allCaptures.length === 0) {
+                allQuiet.push(...this.getPieceQuietMoves(r, c));
+              }
+            }
+          }
+
+          return allCaptures.length > 0 ? allCaptures : allQuiet;
+        }
+
+        endChainTurn() {
+          if (!this.chainSquare) return false;
+          this.chainSquare = null;
+          this.currentTurn = this.currentTurn === 'w' ? 'b' : 'w';
+          return true;
+        }
+
+        moves(opts) {
+          const all = this.generateAllLegalMoves();
+          if (opts && opts.square) {
+            return all.filter(m => m.from === opts.square);
+          }
+          return all;
+        }
+
+        move(moveObj) {
+          if (!moveObj || !moveObj.from || !moveObj.to) return null;
+          const legal = this.generateAllLegalMoves();
+          const chosen = legal.find(m => m.from === moveObj.from && m.to === moveObj.to);
+          if (!chosen) return null;
+
+          const fromRC = this.sqToRC(chosen.from);
+          const toRC = this.sqToRC(chosen.to);
+          const movingPiece = { ...this.boardGrid[fromRC.r][fromRC.c] };
+
+          if (chosen.capturedSq) {
+            const capRC = this.sqToRC(chosen.capturedSq);
+            this.boardGrid[capRC.r][capRC.c] = null;
+          }
+
+          this.boardGrid[fromRC.r][fromRC.c] = null;
+
+          let justPromoted = false;
+          if (!movingPiece.dam && ((movingPiece.color === 'w' && toRC.r === 0) || (movingPiece.color === 'b' && toRC.r === 7))) {
+            movingPiece.dam = true;
+            justPromoted = true;
+          }
+          this.boardGrid[toRC.r][toRC.c] = movingPiece;
+
+          let keepTurn = false;
+          if (chosen.captured && !justPromoted) {
+            const nextCaps = this.getPieceCaptures(toRC.r, toRC.c);
+            if (nextCaps.length > 0) {
+              this.chainSquare = chosen.to;
+              keepTurn = true;
+            } else {
+              this.chainSquare = null;
+            }
+          } else {
+            this.chainSquare = null;
+          }
+
+          if (!keepTurn) {
+            this.currentTurn = this.currentTurn === 'w' ? 'b' : 'w';
+          }
+
+          const record = {
+            color: movingPiece.color,
+            from: chosen.from,
+            to: chosen.to,
+            piece: movingPiece.type,
+            captured: chosen.captured || null,
+            flags: chosen.flags,
+            chainContinued: keepTurn
+          };
+          this.moveList.push(record);
+          return record;
+        }
+
+        serializeState() {
+          const compactRows = this.boardGrid.map(row =>
+            row.map(cell => {
+              if (!cell) return '.';
+              const code = cell.color === 'w' ? 'C' : 'c';
+              return cell.dam ? code + '+' : code;
+            }).join(',')
+          );
+          return JSON.stringify({
+            v: 3,
+            g: compactRows,
+            t: this.currentTurn,
+            c: this.chainSquare
+          });
+        }
+
+        fen() {
+          return this.serializeState();
+        }
+
+        load(stateStr) {
+          try {
+            const parsed = typeof stateStr === 'string' ? JSON.parse(stateStr) : stateStr;
+            if (parsed && Array.isArray(parsed.g)) {
+              this.boardGrid = parsed.g.map(rowStr =>
+                rowStr.split(',').map(token => {
+                  if (!token || token === '.') return null;
+                  const isDam = token.endsWith('+');
+                  const ch = isDam ? token.slice(0, -1) : token;
+                  const isWhite = ch === ch.toUpperCase();
+                  return {
+                    type: 'c',
+                    color: isWhite ? 'w' : 'b',
+                    dam: isDam
+                  };
+                })
+              );
+              this.currentTurn = parsed.t || 'w';
+              this.chainSquare = parsed.c || null;
+              return true;
+            }
+          } catch (e) {
+            return false;
+          }
+          return false;
+        }
+      }
+
+      function createEngineInstance(ruleType) {
+        if (ruleType === 'dambas') {
+          return new DambasChessEngine();
+        }
+        if (ruleType === 'checkers') {
+          return new CheckersEngine();
+        }
+        if (typeof Chess !== 'undefined') {
+          return new Chess();
+        }
+        return new DambasChessEngine();
+      }
+
+      /* ========================================================================
+         5. STATE GLOBAL PERMAINAN
+         ======================================================================== */
+      let game = createEngineInstance('classic');
+      let gameMode = null;
+      let gameRule = 'classic';
+      const selectedSetupRules = { '1v1': 'classic', 'mabar': 'classic', 'ai': 'classic' };
+      let aiDifficulty = 'medium';
+      let aiThinkingTimer = null;
+      let boardFlipped = false;
+      let whiteName = 'PEMAIN PUTIH';
+      let blackName = 'PEMAIN HITAM';
+      let pendingPromotionMove = null;
+      let selectedSquare = null;
+      let draggedFromSquare = null;
+      let legalTargets = [];
+      let lastMoveSquares = null;
+      let hintSquares = null;
+      let hintTimeout = null;
+
+      let currentRoomCode = null;
+      let roomRef = null;
+      let myMabarColor = null;
+      let fenHistory = [];
+      let isOpponentLeftHandled = false;
+      let isCreatingRoom = false;
+
+      /* ========================================================================
+         6. NAVIGASI LAYAR & MODAL POPUP
+         ======================================================================== */
+      function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add('active');
+
+        if (screenId === 'screenGame') {
+          document.body.classList.add('in-game-lock');
+          document.body.classList.remove('show-corner-hud');
+        } else if (screenId === 'screenAuth') {
+          document.body.classList.remove('in-game-lock');
+          document.body.classList.remove('show-corner-hud');
+        } else {
+          document.body.classList.remove('in-game-lock');
+          document.body.classList.add('show-corner-hud');
+        }
+      }
+
+      function selectRuleOption(group, ruleVal, btnEl) {
+        selectedSetupRules[group] = ruleVal;
+        const container = document.querySelector(`.rule-toggle-grid[data-rule-group="${group}"]`);
+        if (container) {
+          container.querySelectorAll('.rule-btn').forEach(b => b.classList.remove('active-rule'));
+        }
+        if (btnEl) btnEl.classList.add('active-rule');
+      }
+
+      function showComicModal(title, message, buttons) {
+        document.getElementById('alertTitle').textContent = title;
+        document.getElementById('alertMessage').textContent = message;
+        const btnContainer = document.getElementById('alertButtons');
+        btnContainer.innerHTML = '';
+
+        const list = (buttons && buttons.length) ? buttons : [{ text: 'MENGERTI', className: 'btn-primary' }];
+        list.forEach((b, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `comic-btn btn-block ${b.className || 'btn-secondary'}`;
+          if (idx === list.length - 1) btn.style.marginBottom = '0';
+          btn.textContent = b.text;
+          btn.addEventListener('click', () => {
+            closeComicModal();
+            if (typeof b.onClick === 'function') b.onClick();
+          });
+          btnContainer.appendChild(btn);
+        });
+
+        document.getElementById('modalAlert').classList.add('show');
+      }
+
+      function closeComicModal() {
+        document.getElementById('modalAlert').classList.remove('show');
+      }
+
+      function openSettingsModal() {
+        const btnNew = document.getElementById('btnModalNewGame');
+        if (btnNew) {
+          btnNew.style.display = (gameMode === 'mabar') ? 'none' : 'inline-flex';
+        }
+        document.getElementById('modalSettings').classList.add('show');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('modalSettings').classList.remove('show');
+      }
+
+      function setBoardTheme(themeName, btnEl) {
+        const root = document.documentElement;
+        const themes = {
+          bw:     { light: '#FFFFFF', dark: '#1F242D' },
+          green:  { light: '#F5ECD8', dark: '#2E7D32' },
+          blue:   { light: '#F5ECD8', dark: '#1E5AA8' },
+          brown:  { light: '#F5ECD8', dark: '#7A4928' },
+          purple: { light: '#F5ECD8', dark: '#6D28D9' }
+        };
+        const chosen = themes[themeName] || themes.bw;
+        root.style.setProperty('--sq-light', chosen.light);
+        root.style.setProperty('--sq-dark', chosen.dark);
+
+        document.querySelectorAll('.theme-option').forEach(b => b.classList.remove('active-theme'));
+        if (btnEl) btnEl.classList.add('active-theme');
+      }
+
+      function flipBoardView() {
+        boardFlipped = !boardFlipped;
+        updatePlayerCardsIdentity();
+        renderBoard();
+        updateGameStatusUI();
+      }
+
+      function confirmExitGame() {
+        showComicModal(
+          'KELUAR KE MENU?',
+          'PERTANDINGAN SAAT INI AKAN DIHENTIKAN.',
+          [
+            {
+              text: 'YA, KELUAR',
+              className: 'btn-primary',
+              onClick: () => exitGameToMenu()
+            },
+            {
+              text: 'LANJUT MAIN',
+              className: 'btn-secondary'
+            }
+          ]
+        );
+      }
+
+      function exitGameToMenu() {
+        if (aiThinkingTimer) clearTimeout(aiThinkingTimer);
+        clearHintVisuals();
+
+        if (gameMode === 'mabar' && roomRef) {
+          try {
+            roomRef.onDisconnect().cancel();
+            roomRef.update({ status: 'left' });
+            roomRef.off();
+          } catch (e) {}
+          roomRef = null;
+          currentRoomCode = null;
+        }
+
+        gameMode = null;
+        showScreen('screenMenu');
+      }
+
+      /* ========================================================================
+         7. LOGIKA RENDER PAPAN 8x8 & BIDAK
+         ======================================================================== */
+      function renderBoard() {
+        const grid = document.getElementById('chessGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        const boardMatrix = game.board();
+        const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        const turnColor = game.turn();
+        const isCheck = (gameRule !== 'dambas') && game.in_check();
+
+        const mandatorySquares = new Set();
+        if (gameRule === 'dambas' && !game.game_over()) {
+          const allMoves = game.generateAllLegalMoves();
+          if (allMoves.some(m => Boolean(m.captured))) {
+            allMoves.forEach(m => {
+              if (m.captured) mandatorySquares.add(m.from);
+            });
+          }
+        }
+
+        for (let viewRow = 0; viewRow < 8; viewRow++) {
+          for (let viewCol = 0; viewCol < 8; viewCol++) {
+            const r = boardFlipped ? (7 - viewRow) : viewRow;
+            const c = boardFlipped ? (7 - viewCol) : viewCol;
+            const sqName = files[c] + (8 - r);
+            const isLight = ((r + c) % 2 === 0);
+            const piece = boardMatrix[r][c];
+
+            const sqDiv = document.createElement('div');
+            sqDiv.className = 'sq ' + (isLight ? 'light' : 'dark');
+            sqDiv.dataset.square = sqName;
+
+            if (mandatorySquares.has(sqName)) sqDiv.classList.add('mandatory-piece');
+            if (selectedSquare === sqName) sqDiv.classList.add('selected');
+            if (lastMoveSquares && (lastMoveSquares.from === sqName || lastMoveSquares.to === sqName)) {
+              sqDiv.classList.add('last-move');
+            }
+            if (hintSquares) {
+              if (hintSquares.from === sqName) sqDiv.classList.add('hint-from');
+              if (hintSquares.to === sqName) sqDiv.classList.add('hint-to');
+            }
+            if (isCheck && piece && piece.type === 'k' && piece.color === turnColor) {
+              sqDiv.classList.add('in-check');
+            }
+
+            if (viewCol === 0) {
+              const rankSpan = document.createElement('span');
+              rankSpan.className = 'coord-rank';
+              rankSpan.textContent = (8 - r);
+              sqDiv.appendChild(rankSpan);
+            }
+            if (viewRow === 7) {
+              const fileSpan = document.createElement('span');
+              fileSpan.className = 'coord-file';
+              fileSpan.textContent = files[c];
+              sqDiv.appendChild(fileSpan);
+            }
+
+            if (piece) {
+              const pieceWrap = document.createElement('div');
+              pieceWrap.className = 'piece-svg-wrap';
+              pieceWrap.innerHTML = getComicPieceSVG(piece.color, piece.type, Boolean(piece.dam));
+
+              if ((gameRule === 'dambas' || gameRule === 'checkers') && piece.dam) {
+                const damTag = document.createElement('span');
+                damTag.className = 'dam-crown-badge';
+                damTag.textContent = gameRule === 'checkers' ? 'KING' : 'DAM';
+                sqDiv.appendChild(damTag);
+              }
+
+              if (canControlColor(piece.color)) {
+                pieceWrap.draggable = true;
+                pieceWrap.addEventListener('dragstart', (ev) => {
+                  draggedFromSquare = sqName;
+                  selectSquareForMove(sqName);
+                  if (ev.dataTransfer) {
+                    ev.dataTransfer.setData('text/plain', sqName);
+                  }
+                });
+                pieceWrap.addEventListener('dragend', () => {
+                  draggedFromSquare = null;
+                });
+              }
+
+              sqDiv.appendChild(pieceWrap);
+            }
+
+            if (legalTargets.includes(sqName)) {
+              const indicator = document.createElement('div');
+              indicator.className = piece ? 'legal-ring' : 'legal-dot';
+              sqDiv.appendChild(indicator);
+            }
+
+            sqDiv.addEventListener('dragover', (ev) => ev.preventDefault());
+            sqDiv.addEventListener('drop', (ev) => {
+              ev.preventDefault();
+              const fromSq = draggedFromSquare || (ev.dataTransfer && ev.dataTransfer.getData('text/plain'));
+              if (fromSq && fromSq !== sqName) {
+                tryExecuteMove(fromSq, sqName);
+              }
+            });
+
+            sqDiv.addEventListener('click', () => handleSquareTap(sqName));
+            grid.appendChild(sqDiv);
+          }
+        }
+      }
+
+      function canControlColor(pieceColor) {
+        if (game.game_over()) return false;
+        if (game.turn() !== pieceColor) return false;
+        if (gameMode === 'ai') return pieceColor === 'w';
+        if (gameMode === 'mabar') return pieceColor === myMabarColor;
+        return true;
+      }
+
+      function selectSquareForMove(sqName) {
+        selectedSquare = sqName;
+        const moves = game.moves({ square: sqName, verbose: true });
+        legalTargets = moves.map(m => m.to);
+        renderBoard();
+      }
+
+      function handleSquareTap(sqName) {
+        if (game.game_over()) return;
+        if (gameMode === 'ai' && game.turn() === 'b') return;
+        if (gameMode === 'mabar' && game.turn() !== myMabarColor) return;
+
+        if (gameRule === 'dambas' && game.chainSquare) {
+          if (sqName === game.chainSquare) {
+            selectSquareForMove(sqName);
+            return;
+          }
+          if (selectedSquare === game.chainSquare && legalTargets.includes(sqName)) {
+            tryExecuteMove(selectedSquare, sqName);
+            return;
+          }
+          selectSquareForMove(game.chainSquare);
+          return;
+        }
+
+        if (gameRule === 'checkers' && game.chainSquare) {
+          if (sqName === game.chainSquare) {
+            game.endChainTurn();
+            selectedSquare = null;
+            legalTargets = [];
+            playSound('move');
+            renderBoard();
+            updateGameStatusUI();
+            if (gameMode === 'mabar' && roomRef) {
+              roomRef.update({
+                fen: game.fen(),
+                turn: game.turn(),
+                lastMove: lastMoveSquares,
+                fenHistory: fenHistory.length ? fenHistory : null
+              });
+            }
+            if (gameMode === 'ai' && !game.game_over() && game.turn() === 'b') {
+              scheduleAIMove();
+            }
+            return;
+          }
+          if (selectedSquare === game.chainSquare && legalTargets.includes(sqName)) {
+            tryExecuteMove(selectedSquare, sqName);
+            return;
+          }
+          selectSquareForMove(game.chainSquare);
+          return;
+        }
+
+        if (selectedSquare && legalTargets.includes(sqName)) {
+          tryExecuteMove(selectedSquare, sqName);
+          return;
+        }
+
+        const clickedPiece = game.get(sqName);
+        if (clickedPiece && clickedPiece.color === game.turn()) {
+          if (selectedSquare === sqName) {
+            selectedSquare = null;
+            legalTargets = [];
+            renderBoard();
+          } else {
+            selectSquareForMove(sqName);
+          }
+          return;
+        }
+
+        selectedSquare = null;
+        legalTargets = [];
+        renderBoard();
+      }
+
+      function openPromotionModal(color, fromSq, toSq) {
+        pendingPromotionMove = { from: fromSq, to: toSq };
+        document.getElementById('promoIconQ').innerHTML = getComicPieceSVG(color, 'q', false);
+        document.getElementById('promoIconR').innerHTML = getComicPieceSVG(color, 'r', false);
+        document.getElementById('promoIconB').innerHTML = getComicPieceSVG(color, 'b', false);
+        document.getElementById('promoIconN').innerHTML = getComicPieceSVG(color, 'n', false);
+        document.getElementById('modalPromotion').classList.add('show');
+      }
+
+      function closePromotionModal() {
+        document.getElementById('modalPromotion').classList.remove('show');
+      }
+
+      function tryExecuteMove(fromSq, toSq, chosenPromotion) {
+        if (gameRule === 'classic' && !chosenPromotion) {
+          const legalFrom = game.moves({ square: fromSq, verbose: true });
+          const isPromoMove = legalFrom.some(m => m.to === toSq && m.flags && m.flags.includes('p'));
+          if (isPromoMove) {
+            openPromotionModal(game.turn(), fromSq, toSq);
+            return false;
+          }
+        }
+
+        const prevFen = game.fen();
+        const moveResult = game.move({
+          from: fromSq,
+          to: toSq,
+          promotion: chosenPromotion || 'q'
+        });
+
+        if (!moveResult) {
+          selectedSquare = null;
+          legalTargets = [];
+          renderBoard();
+          return false;
+        }
+
+        playSound(moveResult.captured ? 'capture' : 'move');
+
+        fenHistory.push(prevFen);
+        clearHintVisuals();
+        lastMoveSquares = { from: moveResult.from, to: moveResult.to };
+
+        if ((gameRule === 'dambas' || gameRule === 'checkers') && moveResult.chainContinued && game.chainSquare) {
+          selectedSquare = game.chainSquare;
+          legalTargets = game.moves({ square: game.chainSquare, verbose: true }).map(m => m.to);
+        } else {
+          selectedSquare = null;
+          legalTargets = [];
+        }
+
+        if (gameRule === 'dambas' && !game.hasNoPieces() && game.generateAllLegalMoves().length === 0) {
+          game.chainSquare = null;
+          game.currentTurn = game.currentTurn === 'w' ? 'b' : 'w';
+        }
+
+        renderBoard();
+        updateGameStatusUI();
+
+        if (gameMode === 'mabar' && roomRef) {
+          roomRef.update({
+            fen: game.fen(),
+            turn: game.turn(),
+            lastMove: { from: moveResult.from, to: moveResult.to },
+            fenHistory: fenHistory
+          });
+        }
+
+        if (gameMode === 'ai' && !game.game_over() && game.turn() === 'b') {
+          scheduleAIMove();
+        }
+
+        return true;
+      }
+
+      /* ========================================================================
+         8. STATUS GAME, KARTU PEMAIN & BIDAK TERMAKAN
+         ======================================================================== */
+      function updatePlayerCardsIdentity() {
+        const topChip = document.getElementById('topColorChip');
+        const bottomChip = document.getElementById('bottomColorChip');
+        const topNameEl = document.getElementById('topPlayerName');
+        const bottomNameEl = document.getElementById('bottomPlayerName');
+
+        if (boardFlipped) {
+          topChip.className = 'color-chip is-white';
+          bottomChip.className = 'color-chip is-black';
+          topNameEl.textContent = whiteName;
+          bottomNameEl.textContent = blackName;
+        } else {
+          topChip.className = 'color-chip is-black';
+          bottomChip.className = 'color-chip is-white';
+          topNameEl.textContent = blackName;
+          bottomNameEl.textContent = whiteName;
+        }
+      }
+
+      function updateGameStatusUI() {
+        const turn = game.turn();
+        const isWhiteTurn = (turn === 'w');
+
+        const topCard = document.getElementById('topPlayerCard');
+        const bottomCard = document.getElementById('bottomPlayerCard');
+        const topPill = document.getElementById('topTurnPill');
+        const bottomPill = document.getElementById('bottomTurnPill');
+
+        const topColor = boardFlipped ? 'w' : 'b';
+
+        if (turn === topColor) {
+          topCard.classList.add('active-turn');
+          bottomCard.classList.remove('active-turn');
+          topPill.textContent = 'GILIRAN';
+          bottomPill.textContent = 'TUNGGU';
+        } else {
+          bottomCard.classList.add('active-turn');
+          topCard.classList.remove('active-turn');
+          bottomPill.textContent = 'GILIRAN';
+          topPill.textContent = 'TUNGGU';
+        }
+
+        renderCapturedPieces();
+        updateActionButtonsState();
+
+        const statusBar = document.getElementById('statusBar');
+        statusBar.classList.remove('hint-mode');
+
+        const rulePrefix = gameRule === 'dambas'
+          ? '[DAMBAS] '
+          : (gameRule === 'checkers' ? '[CHECKERS] ' : '');
+
+        if (gameRule === 'dambas') {
+          if (game.hasNoPieces()) {
+            playSound('win');
+            const winnerName = isWhiteTurn ? blackName : whiteName;
+            statusBar.textContent = `SEMUA BIDAK HABIS! ${winnerName} MENANG!`;
+            showGameOverModal(`SEMUA BIDAK HABIS! ${winnerName} MENANG!`);
+            return;
+          }
+        } else if (gameRule === 'checkers') {
+          if (game.hasNoPieces() || game.generateAllLegalMoves().length === 0) {
+            playSound('win');
+            const winnerName = isWhiteTurn ? blackName : whiteName;
+            const reason = game.hasNoPieces() ? 'SEMUA KEPING HABIS!' : 'LAWAN TERKUNCI!';
+            statusBar.textContent = `${reason} ${winnerName} MENANG!`;
+            showGameOverModal(`${reason} ${winnerName} MENANG!`);
+            return;
+          }
+        } else {
+          if (game.in_checkmate()) {
+            playSound('win');
+            const winnerName = isWhiteTurn ? blackName : whiteName;
+            statusBar.textContent = `CHECKMATE! ${winnerName} MENANG!`;
+            showGameOverModal(`CHECKMATE! ${winnerName} MENANG!`);
+            return;
+          }
+
+          if (game.in_stalemate()) {
+            statusBar.textContent = 'STALEMATE! PERTANDINGAN SERI!';
+            showGameOverModal('STALEMATE! PERTANDINGAN SERI!');
+            return;
+          }
+
+          if (game.in_draw()) {
+            statusBar.textContent = 'DRAW! PERTANDINGAN SERI!';
+            showGameOverModal('DRAW! PERTANDINGAN SERI!');
+            return;
+          }
+        }
+
+        const activePlayerName = isWhiteTurn ? whiteName : blackName;
+        if (gameRule === 'dambas') {
+          if (game.chainSquare) {
+            statusBar.textContent = `${rulePrefix}MAKAN BERUNTUN! (${activePlayerName})`;
+          } else if (game.isMandatoryCaptureActive()) {
+            statusBar.textContent = `${rulePrefix}WAJIB MAKAN! (${activePlayerName})`;
+          } else {
+            statusBar.textContent = isWhiteTurn
+              ? `${rulePrefix}GILIRAN PUTIH (${whiteName})`
+              : `${rulePrefix}GILIRAN HITAM (${blackName})`;
+          }
+        } else if (gameRule === 'checkers') {
+          if (game.chainSquare) {
+            statusBar.textContent = `${rulePrefix}LANJUT LOMPAT / KLIK KEPING UNTUK SELESAI`;
+          } else {
+            statusBar.textContent = isWhiteTurn
+              ? `${rulePrefix}GILIRAN PUTIH (${whiteName})`
+              : `${rulePrefix}GILIRAN HITAM (${blackName})`;
+          }
+        } else if (game.in_check()) {
+          statusBar.textContent = `SKAK! GILIRAN ${activePlayerName}`;
+        } else {
+          statusBar.textContent = isWhiteTurn
+            ? `GILIRAN PUTIH (${whiteName})`
+            : `GILIRAN HITAM (${blackName})`;
+        }
+      }
+
+      function renderCapturedPieces() {
+        const capturedByWhite = [];
+        const capturedByBlack = [];
+        const boardMatrix = game.board();
+
+        if (gameRule === 'checkers') {
+          let currentW = 0;
+          let currentB = 0;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const cell = boardMatrix[r][c];
+              if (cell) {
+                if (cell.color === 'w') currentW++;
+                else currentB++;
+              }
+            }
+          }
+          const lostB = Math.max(0, 12 - currentB);
+          const lostW = Math.max(0, 12 - currentW);
+          for (let i = 0; i < lostB; i++) capturedByWhite.push({ color: 'b', type: 'c' });
+          for (let i = 0; i < lostW; i++) capturedByBlack.push({ color: 'w', type: 'c' });
+        } else {
+          const initialCounts = { p: 8, r: 2, n: 2, b: 2, q: 1, k: 1 };
+          const currentW = { p: 0, r: 0, n: 0, b: 0, q: 0, k: 0 };
+          const currentB = { p: 0, r: 0, n: 0, b: 0, q: 0, k: 0 };
+
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const cell = boardMatrix[r][c];
+              if (cell) {
+                if (cell.color === 'w') currentW[cell.type]++;
+                else currentB[cell.type]++;
+              }
+            }
+          }
+
+          const order = ['q', 'r', 'b', 'n', 'p', 'k'];
+          order.forEach(type => {
+            const lostB = Math.max(0, initialCounts[type] - currentB[type]);
+            for (let i = 0; i < lostB; i++) capturedByWhite.push({ color: 'b', type });
+
+            const lostW = Math.max(0, initialCounts[type] - currentW[type]);
+            for (let i = 0; i < lostW; i++) capturedByBlack.push({ color: 'w', type });
+          });
+        }
+
+        const topStrip = document.getElementById('topCapturedStrip');
+        const bottomStrip = document.getElementById('bottomCapturedStrip');
+
+        const topCapturedList = boardFlipped ? capturedByWhite : capturedByBlack;
+        const bottomCapturedList = boardFlipped ? capturedByBlack : capturedByWhite;
+
+        topStrip.innerHTML = topCapturedList
+          .map(p => `<span class="cap-chip">${getComicPieceSVG(p.color, p.type, false)}</span>`)
+          .join('');
+        bottomStrip.innerHTML = bottomCapturedList
+          .map(p => `<span class="cap-chip">${getComicPieceSVG(p.color, p.type, false)}</span>`)
+          .join('');
+      }
+
+      function updateActionButtonsState() {
+        const btnHintTop = document.getElementById('btnHintTop');
+        const btnResignTop = document.getElementById('btnResignTop');
+        const btnUndoTop = document.getElementById('btnUndoTop');
+        const btnHintBottom = document.getElementById('btnHintBottom');
+        const btnResignBottom = document.getElementById('btnResignBottom');
+        const btnUndoBottom = document.getElementById('btnUndoBottom');
+
+        const turn = game.turn();
+        const isOver = game.game_over();
+        const allowResign = (gameRule === 'dambas' || gameRule === 'checkers');
+
+        if (gameMode === 'ai') {
+          btnHintTop.style.display = 'none';
+          btnResignTop.style.display = 'none';
+          btnUndoTop.style.display = 'none';
+          btnHintBottom.style.display = 'inline-flex';
+          btnResignBottom.style.display = allowResign ? 'inline-flex' : 'none';
+          btnUndoBottom.style.display = 'inline-flex';
+
+          btnHintBottom.disabled = isOver || (turn !== 'w');
+          btnResignBottom.disabled = isOver;
+          btnUndoBottom.disabled = (fenHistory.length < 2) || (turn !== 'w');
+        } else if (gameMode === '1v1') {
+          btnHintTop.style.display = 'inline-flex';
+          btnResignTop.style.display = allowResign ? 'inline-flex' : 'none';
+          btnUndoTop.style.display = 'inline-flex';
+          btnHintBottom.style.display = 'inline-flex';
+          btnResignBottom.style.display = allowResign ? 'inline-flex' : 'none';
+          btnUndoBottom.style.display = 'inline-flex';
+
+          btnHintTop.disabled = isOver || (turn !== 'b');
+          btnResignTop.disabled = isOver;
+          btnUndoTop.disabled = (fenHistory.length === 0);
+
+          btnHintBottom.disabled = isOver || (turn !== 'w');
+          btnResignBottom.disabled = isOver;
+          btnUndoBottom.disabled = (fenHistory.length === 0);
+        } else if (gameMode === 'mabar') {
+          btnHintTop.style.display = 'inline-flex';
+          btnResignTop.style.display = 'none';
+          btnUndoTop.style.display = 'inline-flex';
+          btnHintBottom.style.display = 'inline-flex';
+          btnResignBottom.style.display = allowResign ? 'inline-flex' : 'none';
+          btnUndoBottom.style.display = 'inline-flex';
+
+          btnHintTop.disabled = true;
+          btnUndoTop.disabled = true;
+
+          btnHintBottom.disabled = isOver || (turn !== myMabarColor);
+          btnResignBottom.disabled = isOver;
+          btnUndoBottom.disabled = (fenHistory.length === 0);
+        }
+      }
+
+      function showGameOverModal(message) {
+        const buttons = [];
+        if (gameMode !== 'mabar') {
+          buttons.push({
+            text: 'MAIN LAGI',
+            className: 'btn-secondary',
+            onClick: () => resetCurrentGame()
+          });
+        }
+        buttons.push({
+          text: 'KEMBALI KE MENU',
+          className: 'btn-primary',
+          onClick: () => exitGameToMenu()
+        });
+
+        setTimeout(() => {
+          showComicModal('PERTANDINGAN SELESAI', message, buttons);
+        }, 250);
+      }
+
+      /* ========================================================================
+         9. MODE 1 VS 1 & LAWAN KOMPUTER
+         ======================================================================== */
+      function initArenaSetup({ mode, rule, white, black, flipped, roomCode }) {
+        gameMode = mode;
+        gameRule = rule || 'classic';
+        game = createEngineInstance(gameRule);
+        whiteName = white;
+        blackName = black;
+        boardFlipped = Boolean(flipped);
+        selectedSquare = null;
+        legalTargets = [];
+        lastMoveSquares = null;
+        fenHistory = [];
+        clearHintVisuals();
+
+        const badge = document.getElementById('badgeRoomCode');
+        const btnRoomChat = document.getElementById('btnOpenRoomChat');
+        if (roomCode) {
+          badge.style.display = 'inline-block';
+          badge.textContent = 'ROOM: ' + roomCode;
+          if (btnRoomChat) btnRoomChat.style.display = currentUser ? 'inline-flex' : 'none';
+        } else if (gameRule === 'dambas') {
+          badge.style.display = 'inline-block';
+          badge.textContent = 'DAMBAS';
+        } else if (gameRule === 'checkers') {
+          badge.style.display = 'inline-block';
+          badge.textContent = 'CHECKERS';
+        } else {
+          badge.style.display = 'none';
+          if (btnRoomChat) btnRoomChat.style.display = 'none';
+        }
+
+        updatePlayerCardsIdentity();
+        showScreen('screenGame');
+        renderBoard();
+        updateGameStatusUI();
+      }
+
+      function start1v1Game() {
+        const p1 = (document.getElementById('inputP1Name').value || '').trim().toUpperCase() || 'PEMAIN PUTIH';
+        const p2 = (document.getElementById('inputP2Name').value || '').trim().toUpperCase() || 'PEMAIN HITAM';
+        initArenaSetup({
+          mode: '1v1',
+          rule: selectedSetupRules['1v1'],
+          white: p1,
+          black: p2,
+          flipped: false,
+          roomCode: null
+        });
+      }
+
+      function startAIGame(level) {
+        aiDifficulty = level;
+        const pName = (document.getElementById('inputAIName').value || '').trim().toUpperCase() || 'PEMAIN';
+        const levelNames = { easy: 'AI MUDAH', medium: 'AI SEDANG', hard: 'AI SULIT' };
+        initArenaSetup({
+          mode: 'ai',
+          rule: selectedSetupRules['ai'],
+          white: pName,
+          black: levelNames[level] || 'KOMPUTER',
+          flipped: false,
+          roomCode: null
+        });
+      }
+
+      function resetCurrentGame() {
+        closeSettingsModal();
+        if (aiThinkingTimer) clearTimeout(aiThinkingTimer);
+        if (gameMode === '1v1') {
+          initArenaSetup({ mode: '1v1', rule: gameRule, white: whiteName, black: blackName, flipped: false, roomCode: null });
+        } else if (gameMode === 'ai') {
+          initArenaSetup({ mode: 'ai', rule: gameRule, white: whiteName, black: blackName, flipped: false, roomCode: null });
+        }
+      }
+
+      /* ========================================================================
+         10. MODE MABAR ONLINE - FIREBASE REALTIME DATABASE (DIPERBAIKI)
+         ======================================================================== */
+      function openSetupMabar() {
+        document.getElementById('mabarFormCard').style.display = 'block';
+        document.getElementById('mabarWaitingCard').style.display = 'none';
+        showScreen('screenSetupMabar');
+      }
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+      }
+
+      function createMabarRoom() {
+        if (isCreatingRoom) return;
+
+        if (!db) {
+          showComicModal('KONEKSI ERROR', 'DATABASE FIREBASE BELUM TERHUBUNG. PERIKSA INTERNET KAMU.');
+          return;
+        }
+
+        const btnCreate = document.getElementById('btnCreateRoom');
+        isCreatingRoom = true;
+        if (btnCreate) {
+          btnCreate.disabled = true;
+          btnCreate.textContent = 'MEMBUAT ROOM...';
+        }
+
+        const myName = (document.getElementById('inputMabarName').value || '').trim().toUpperCase() || 'PEMAIN PUTIH';
+        const code = generateRoomCode();
+        const chosenRule = selectedSetupRules['mabar'] || 'classic';
+
+        if (roomRef) {
+          try {
+            roomRef.onDisconnect().cancel();
+            roomRef.off();
+          } catch (e) {}
+        }
+
+        currentRoomCode = code;
+        myMabarColor = 'w';
+        isOpponentLeftHandled = false;
+
+        const freshEngine = createEngineInstance(chosenRule);
+        const initialFen = freshEngine.fen();
+        roomRef = db.ref('rooms/' + code);
+
+        const payload = {
+          status: 'waiting',
+          rule: chosenRule,
+          whiteName: myName,
+          blackName: '',
+          fen: initialFen,
+          turn: 'w',
+          lastMove: null,
+          fenHistory: null,
+          undoRequest: null,
+          createdAt: Date.now()
+        };
+
+        let settled = false;
+        const timeoutId = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          isCreatingRoom = false;
+          if (btnCreate) {
+            btnCreate.disabled = false;
+            btnCreate.textContent = 'BUAT ROOM (PUTIH)';
+          }
+          showComicModal(
+            'WAKTU HABIS',
+            'GAGAL MEMBUAT ROOM KARENA KONEKSI LAMBAT ATAU ATURAN DATABASE FIREBASE DIBLOKIR.'
+          );
+        }, 10000);
+
+        roomRef.set(payload).then(() => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
+          isCreatingRoom = false;
+          if (btnCreate) {
+            btnCreate.disabled = false;
+            btnCreate.textContent = 'BUAT ROOM (PUTIH)';
+          }
+
+          try {
+            roomRef.onDisconnect().update({ status: 'left' });
+          } catch (e) {}
+
+          document.getElementById('displayRoomCode').textContent = code;
+          const ruleLabel = chosenRule === 'dambas'
+            ? 'DAMBAS'
+            : (chosenRule === 'checkers' ? 'CHECKERS' : 'CATUR');
+          document.getElementById('waitingRuleBadge').textContent = 'PERATURAN: ' + ruleLabel;
+          document.getElementById('mabarFormCard').style.display = 'none';
+          document.getElementById('mabarWaitingCard').style.display = 'block';
+
+          attachRoomListener(myName, 'w');
+        }).catch((err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
+          isCreatingRoom = false;
+          if (btnCreate) {
+            btnCreate.disabled = false;
+            btnCreate.textContent = 'BUAT ROOM (PUTIH)';
+          }
+          const reason = (err && err.message) ? err.message.toUpperCase() : 'PERIKSA KONEKSI INTERNET ATAU RULES FIREBASE.';
+          showComicModal('GAGAL MEMBUAT ROOM', reason);
+        });
+      }
+
+      function cancelMabarRoom() {
+        if (roomRef) {
+          try {
+            roomRef.onDisconnect().cancel();
+            roomRef.remove();
+            roomRef.off();
+          } catch (e) {}
+          roomRef = null;
+        }
+        currentRoomCode = null;
+        openSetupMabar();
+      }
+
+      function joinMabarRoom() {
+        if (!db) {
+          showComicModal('KONEKSI ERROR', 'DATABASE FIREBASE BELUM TERHUBUNG. PERIKSA INTERNET KAMU.');
+          return;
+        }
+
+        const myName = (document.getElementById('inputMabarName').value || '').trim().toUpperCase() || 'PEMAIN HITAM';
+        const code = (document.getElementById('inputRoomCode').value || '').trim().toUpperCase();
+
+        if (code.length !== 4) {
+          showComicModal('KODE TIDAK VALID', 'MASUKKAN 4 KARAKTER KODE ROOM YANG BENAR.');
+          return;
+        }
+
+        const targetRef = db.ref('rooms/' + code);
+        let roomMissing = false;
+
+        targetRef.transaction((curr) => {
+          if (!curr) {
+            roomMissing = true;
+            return;
+          }
+          if (curr.status !== 'waiting') {
+            roomMissing = false;
+            return;
+          }
+          return {
+            ...curr,
+            blackName: myName,
+            status: 'playing'
+          };
+        }, (error, committed, snapshot) => {
+          if (error) {
+            showComicModal('GAGAL GABUNG', 'TIDAK DAPAT TERHUBUNG KE SERVER FIREBASE.');
+            return;
+          }
+
+          if (!committed) {
+            if (roomMissing || !snapshot || !snapshot.exists()) {
+              showComicModal('ROOM TIDAK DITEMUKAN', `KODE ROOM ${code} TIDAK ADA ATAU SUDAH DITUTUP.`);
+            } else {
+              showComicModal('ROOM PENUH', 'ROOM INI SUDAH DIMULAI ATAU SUDAH BERAKHIR.');
+            }
+            return;
+          }
+
+          if (roomRef) {
+            try {
+              roomRef.onDisconnect().cancel();
+              roomRef.off();
+            } catch (e) {}
+          }
+
+          currentRoomCode = code;
+          myMabarColor = 'b';
+          isOpponentLeftHandled = false;
+          roomRef = targetRef;
+
+          try {
+            roomRef.onDisconnect().update({ status: 'left' });
+          } catch (e) {}
+
+          attachRoomListener(myName, 'b');
+        }, false);
+      }
+
+      function attachRoomListener(myName, myColor) {
+        let hasEnteredGame = false;
+
+        roomRef.on('value', (snapshot) => {
+          const data = snapshot.val();
+          if (!data) return;
+
+          if (data.status === 'left' && !isOpponentLeftHandled) {
+            isOpponentLeftHandled = true;
+            const statusBar = document.getElementById('statusBar');
+            if (statusBar) statusBar.textContent = 'LAWANMU KELUAR!';
+            showComicModal(
+              'LAWANMU KELUAR!',
+              'LAWAN TELAH MENINGGALKAN PERTANDINGAN.',
+              [{
+                text: 'KEMBALI KE MENU',
+                className: 'btn-primary',
+                onClick: () => exitGameToMenu()
+              }]
+            );
+            return;
+          }
+
+          if (data.status === 'resigned' && !isOpponentLeftHandled) {
+            isOpponentLeftHandled = true;
+            playSound('win');
+            const resignedColor = data.resignedBy || 'w';
+            const loserName = (resignedColor === 'w') ? whiteName : blackName;
+            const winnerName = (resignedColor === 'w') ? blackName : whiteName;
+            const statusBar = document.getElementById('statusBar');
+            if (statusBar) statusBar.textContent = `${loserName} MENYERAH! ${winnerName} MENANG!`;
+            showGameOverModal(`${loserName} MENYERAH! ${winnerName} MENANG!`);
+            return;
+          }
+
+          if (data.status === 'playing' && !hasEnteredGame) {
+            hasEnteredGame = true;
+            const wName = data.whiteName || (myColor === 'w' ? myName : 'PEMAIN PUTIH');
+            const bName = data.blackName || (myColor === 'b' ? myName : 'PEMAIN HITAM');
+            const roomRule = data.rule || 'classic';
+
+            initArenaSetup({
+              mode: 'mabar',
+              rule: roomRule,
+              white: wName,
+              black: bName,
+              flipped: (myColor === 'b'),
+              roomCode: currentRoomCode
+            });
+
+            if (data.fen) {
+              game.load(data.fen);
+              fenHistory = Array.isArray(data.fenHistory) ? data.fenHistory : [];
+              renderBoard();
+              updateGameStatusUI();
+            }
+          }
+
+          if (hasEnteredGame && data.fen && data.fen !== game.fen()) {
+            game.load(data.fen);
+            fenHistory = Array.isArray(data.fenHistory) ? data.fenHistory : [];
+            lastMoveSquares = data.lastMove || null;
+            selectedSquare = null;
+            legalTargets = [];
+            clearHintVisuals();
+            renderBoard();
+            updateGameStatusUI();
+          }
+
+          if (hasEnteredGame && data.undoRequest) {
+            const req = data.undoRequest;
+            if (req.status === 'pending' && req.from !== myColor) {
+              const requesterName = (req.from === 'w') ? whiteName : blackName;
+              document.getElementById('undoRequestDesc').textContent =
+                `${requesterName} MEMINTA MENGULANG LANGKAH TERAKHIR. SETUJU?`;
+              document.getElementById('modalUndoRequest').classList.add('show');
+            } else if (req.status === 'rejected' && req.from === myColor) {
+              document.getElementById('modalUndoRequest').classList.remove('show');
+              roomRef.update({ undoRequest: null });
+              showComicModal('DITOLAK LAWAN', 'LAWAN MENOLAK PERMINTAAN ULANG LANGKAH.');
+            } else if (req.status === 'accepted' && req.from === myColor) {
+              document.getElementById('modalUndoRequest').classList.remove('show');
+              roomRef.update({ undoRequest: null });
+            } else if (req.status !== 'pending') {
+              document.getElementById('modalUndoRequest').classList.remove('show');
+            }
+          } else {
+            document.getElementById('modalUndoRequest').classList.remove('show');
+          }
+        });
+      }
+
+      /* ========================================================================
+         11. AI ENGINE, IDE, MENYERAH & ULANG
+         ======================================================================== */
+      const PIECE_VALUES = {
+        p: 100,
+        n: 320,
+        b: 330,
+        r: 500,
+        q: 900,
+        k: 20000
+      };
+
+      const PST_PAWN = [
+        [ 0,  0,  0,  0,  0,  0,  0,  0],
+        [50, 50, 50, 50, 50, 50, 50, 50],
+        [10, 10, 20, 30, 30, 20, 10, 10],
+        [ 5,  5, 10, 25, 25, 10,  5,  5],
+        [ 0,  0,  0, 20, 20,  0,  0,  0],
+        [ 5, -5,-10,  0,  0,-10, -5,  5],
+        [ 5, 10, 10,-20,-20, 10, 10,  5],
+        [ 0,  0,  0,  0,  0,  0,  0,  0]
+      ];
+
+      const PST_CENTER = [
+        [-20,-10,-10,-10,-10,-10,-10,-20],
+        [-10,  0,  0,  0,  0,  0,  0,-10],
+        [-10,  0,  5, 10, 10,  5,  0,-10],
+        [-10,  5,  5, 10, 10,  5,  5,-10],
+        [-10,  0, 10, 10, 10, 10,  0,-10],
+        [-10, 10, 10, 10, 10, 10, 10,-10],
+        [-10,  5,  0,  0,  0,  0,  5,-10],
+        [-20,-10,-10,-10,-10,-10,-10,-20]
+      ];
+
+      function evaluateBoardWhitePerspective(chessInst) {
+        if (gameRule === 'classic') {
+          if (chessInst.in_checkmate()) {
+            return chessInst.turn() === 'w' ? -99999 : 99999;
+          }
+          if (chessInst.in_draw() || chessInst.in_stalemate()) {
+            return 0;
+          }
+        } else if (chessInst.game_over()) {
+          return chessInst.turn() === 'w' ? -99999 : 99999;
+        }
+
+        let score = 0;
+        const b = chessInst.board();
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = b[r][c];
+            if (!p) continue;
+            if (gameRule === 'dambas' || gameRule === 'checkers') {
+              const advanceBonus = p.color === 'w' ? (7 - r) * 12 : r * 12;
+              const centerBonus = (c >= 2 && c <= 5) ? 8 : 0;
+              const pieceVal = (p.dam ? 340 : 150) + advanceBonus + centerBonus;
+              score += (p.color === 'w') ? pieceVal : -pieceVal;
+            } else {
+              let val = PIECE_VALUES[p.type] || 0;
+              if (p.type === 'p') {
+                val += (p.color === 'w') ? PST_PAWN[r][c] : PST_PAWN[7 - r][c];
+              } else if (p.type === 'n' || p.type === 'b') {
+                val += PST_CENTER[r][c];
+              }
+              score += (p.color === 'w') ? val : -val;
+            }
+          }
+        }
+        return score;
+      }
+
+      function minimax(chessInst, depth, alpha, beta, isMaximizingWhite) {
+        if (depth === 0 || chessInst.game_over()) {
+          return evaluateBoardWhitePerspective(chessInst);
+        }
+
+        const moves = chessInst.moves({ verbose: true });
+        moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
+
+        if (isMaximizingWhite) {
+          let maxEval = -Infinity;
+          for (const m of moves) {
+            const prevState = chessInst.fen();
+            chessInst.move(m);
+            const nextIsWhite = (chessInst.turn() === 'w');
+            const ev = minimax(chessInst, depth - 1, alpha, beta, nextIsWhite);
+            chessInst.load(prevState);
+            if (ev > maxEval) maxEval = ev;
+            if (ev > alpha) alpha = ev;
+            if (beta <= alpha) break;
+          }
+          return maxEval;
+        } else {
+          let minEval = Infinity;
+          for (const m of moves) {
+            const prevState = chessInst.fen();
+            chessInst.move(m);
+            const nextIsWhite = (chessInst.turn() === 'w');
+            const ev = minimax(chessInst, depth - 1, alpha, beta, nextIsWhite);
+            chessInst.load(prevState);
+            if (ev < minEval) minEval = ev;
+            if (ev < beta) beta = ev;
+            if (beta <= alpha) break;
+          }
+          return minEval;
+        }
+      }
+
+      function computeBestMove(chessInst, level) {
+        const possibleMoves = chessInst.moves({ verbose: true });
+        if (!possibleMoves || possibleMoves.length === 0) return null;
+
+        if (level === 'easy') {
+          return possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+        }
+
+        if (level === 'medium') {
+          if (Math.random() < 0.70) {
+            const captureMoves = possibleMoves.filter(m => m.captured);
+            if (captureMoves.length > 0) {
+              captureMoves.sort((a, b) => (PIECE_VALUES[b.captured] || 0) - (PIECE_VALUES[a.captured] || 0));
+              return captureMoves[0];
+            }
+          }
+          return possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+        }
+
+        possibleMoves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
+        const isWhiteTurn = (chessInst.turn() === 'w');
+        let bestMove = possibleMoves[0];
+        let bestScore = isWhiteTurn ? -Infinity : Infinity;
+
+        const simEngine = createEngineInstance(gameRule);
+        simEngine.load(chessInst.fen());
+        const searchDepth = (gameRule === 'classic' && possibleMoves.length <= 36) ? 2 : 1;
+        const deadline = Date.now() + 900;
+
+        for (let i = 0; i < possibleMoves.length; i++) {
+          const m = possibleMoves[i];
+          const snap = simEngine.fen();
+          simEngine.move(m);
+          const nextIsWhite = (simEngine.turn() === 'w');
+          const depthToUse = (Date.now() > deadline) ? 0 : searchDepth;
+          const score = minimax(simEngine, depthToUse, -Infinity, Infinity, nextIsWhite);
+          simEngine.load(snap);
+
+          const jitter = (Math.random() - 0.5) * 4;
+          if (isWhiteTurn) {
+            if (score + jitter > bestScore) {
+              bestScore = score + jitter;
+              bestMove = m;
+            }
+          } else {
+            if (score + jitter < bestScore) {
+              bestScore = score + jitter;
+              bestMove = m;
+            }
+          }
+        }
+        return bestMove;
+      }
+
+      function scheduleAIMove() {
+        if (aiThinkingTimer) clearTimeout(aiThinkingTimer);
+        aiThinkingTimer = setTimeout(() => {
+          if (game.game_over() || game.turn() !== 'b') return;
+          const aiMove = computeBestMove(game, aiDifficulty);
+          if (aiMove) {
+            tryExecuteMove(aiMove.from, aiMove.to);
+          }
+        }, 380);
+      }
+
+      function clearHintVisuals() {
+        if (hintTimeout) clearTimeout(hintTimeout);
+        hintSquares = null;
+      }
+
+      function requestHint(slot) {
+        if (game.game_over()) return;
+        const slotColor = (slot === 'bottom')
+          ? (boardFlipped ? 'b' : 'w')
+          : (boardFlipped ? 'w' : 'b');
+        if (game.turn() !== slotColor) return;
+
+        const best = computeBestMove(game, 'hard');
+        if (!best) return;
+
+        clearHintVisuals();
+        hintSquares = { from: best.from, to: best.to };
+        selectedSquare = best.from;
+        legalTargets = game.moves({ square: best.from, verbose: true }).map(m => m.to);
+        renderBoard();
+
+        const statusBar = document.getElementById('statusBar');
+        statusBar.classList.add('hint-mode');
+        statusBar.textContent = `IDE TERBAIK: ${best.from.toUpperCase()} KE ${best.to.toUpperCase()}`;
+
+        hintTimeout = setTimeout(() => {
+          hintSquares = null;
+          renderBoard();
+          updateGameStatusUI();
+        }, 3200);
+      }
+
+      function requestResign(slot) {
+        if ((gameRule !== 'dambas' && gameRule !== 'checkers') || game.game_over()) return;
+        const resigningColor = (slot === 'bottom')
+          ? (boardFlipped ? 'b' : 'w')
+          : (boardFlipped ? 'w' : 'b');
+
+        if (gameMode === 'ai' && resigningColor !== 'w') return;
+        if (gameMode === 'mabar' && resigningColor !== myMabarColor) return;
+
+        const loserName = (resigningColor === 'w') ? whiteName : blackName;
+        const winnerName = (resigningColor === 'w') ? blackName : whiteName;
+
+        showComicModal(
+          'KONFIRMASI MENYERAH',
+          `${loserName} YAKIN INGIN MENYERAH? ${winnerName} AKAN DINYATAKAN MENANG.`,
+          [
+            {
+              text: 'YA, MENYERAH',
+              className: 'btn-primary',
+              onClick: () => {
+                if (aiThinkingTimer) clearTimeout(aiThinkingTimer);
+                clearHintVisuals();
+                playSound('win');
+                const statusBar = document.getElementById('statusBar');
+                if (statusBar) statusBar.textContent = `${loserName} MENYERAH! ${winnerName} MENANG!`;
+                if (gameMode === 'mabar' && roomRef) {
+                  isOpponentLeftHandled = true;
+                  roomRef.update({
+                    status: 'resigned',
+                    resignedBy: resigningColor
+                  });
+                }
+                showGameOverModal(`${loserName} MENYERAH! ${winnerName} MENANG!`);
+              }
+            },
+            {
+              text: 'BATAL',
+              className: 'btn-secondary'
+            }
+          ]
+        );
+      }
+
+      function requestUndo() {
+        if (fenHistory.length === 0) return;
+
+        if (gameMode === '1v1') {
+          const prevFen = fenHistory.pop();
+          game.load(prevFen);
+          lastMoveSquares = null;
+          selectedSquare = null;
+          legalTargets = [];
+          clearHintVisuals();
+          renderBoard();
+          updateGameStatusUI();
+          return;
+        }
+
+        if (gameMode === 'ai') {
+          if (game.turn() !== 'w' || fenHistory.length < 2) return;
+          fenHistory.pop();
+          const playerPrevFen = fenHistory.pop();
+          game.load(playerPrevFen);
+          lastMoveSquares = null;
+          selectedSquare = null;
+          legalTargets = [];
+          clearHintVisuals();
+          renderBoard();
+          updateGameStatusUI();
+          return;
+        }
+
+        if (gameMode === 'mabar' && roomRef) {
+          roomRef.update({
+            undoRequest: {
+              from: myMabarColor,
+              status: 'pending'
+            }
+          });
+          showComicModal('MENUNGGU LAWAN', 'PERMINTAAN ULANG LANGKAH TELAH DIKIRIM KE LAWAN.');
+        }
+      }
+
+      function respondUndoRequest(isAccepted) {
+        document.getElementById('modalUndoRequest').classList.remove('show');
+        if (!roomRef) return;
+
+        const requesterColor = (myMabarColor === 'w') ? 'b' : 'w';
+
+        if (!isAccepted) {
+          roomRef.update({
+            undoRequest: {
+              from: requesterColor,
+              by: myMabarColor,
+              status: 'rejected'
+            }
+          });
+          return;
+        }
+
+        if (fenHistory.length > 0) {
+          const prevFen = fenHistory.pop();
+          game.load(prevFen);
+          lastMoveSquares = null;
+          selectedSquare = null;
+          legalTargets = [];
+          clearHintVisuals();
+          renderBoard();
+          updateGameStatusUI();
+
+          roomRef.update({
+            fen: game.fen(),
+            turn: game.turn(),
+            lastMove: null,
+            fenHistory: fenHistory.length ? fenHistory : null,
+            undoRequest: {
+              from: requesterColor,
+              by: myMabarColor,
+              status: 'accepted'
+            }
+          });
+        } else {
+          roomRef.update({ undoRequest: null });
+        }
+      }
+
+      /* ========================================================================
+         12. PEMASANGAN EVENT LISTENER TOMBOL SECARA AMAN & GLOBAL
+         ======================================================================== */
+      function getInitials(name) {
+        const clean = (name || 'P').trim();
+        return clean.charAt(0).toUpperCase();
+      }
+
+      function renderAvatarInto(el, profile) {
+        if (!el) return;
+        if (profile && profile.photoURL) {
+          el.innerHTML = `<img src="${profile.photoURL}" alt="Avatar" />`;
+        } else {
+          el.textContent = (profile && profile.avatarPreset) || getInitials(profile && profile.displayName);
+        }
+      }
+
+      function setAuthError(msg) {
+        const box = document.getElementById('authErrorBox');
+        if (!box) return;
+        if (!msg) {
+          box.textContent = '';
+          box.classList.remove('show');
+        } else {
+          box.textContent = msg;
+          box.classList.add('show');
+        }
+      }
+
+      function setProfileError(msg) {
+        const box = document.getElementById('profileErrorBox');
+        if (!box) return;
+        if (!msg) {
+          box.textContent = '';
+          box.classList.remove('show');
+        } else {
+          box.textContent = msg;
+          box.classList.add('show');
+        }
+      }
+
+      function syncProfileUI() {
+        const nameEl = document.getElementById('menuProfileName');
+        const avatarEl = document.getElementById('menuProfileAvatar');
+        const btnAuth = document.getElementById('btnAuthAction');
+        const btnOpenProf = document.getElementById('btnOpenProfile');
+        const btnProfMenu = document.getElementById('btnOpenProfileMenu');
+        const btnGlobalChat = document.getElementById('btnOpenGlobalChat');
+
+        if (currentUser) {
+          const display = (userProfile.displayName || currentUser.displayName || currentUser.email || 'PEMAIN').toUpperCase();
+          if (nameEl) nameEl.textContent = display;
+          renderAvatarInto(avatarEl, userProfile);
+          if (btnAuth) {
+            btnAuth.textContent = 'KELUAR';
+            btnAuth.className = 'comic-btn btn-xs btn-ink';
+          }
+          if (btnOpenProf) btnOpenProf.style.display = 'inline-flex';
+          if (btnProfMenu) btnProfMenu.disabled = false;
+          if (btnGlobalChat) btnGlobalChat.disabled = false;
+
+          const mabarInput = document.getElementById('inputMabarName');
+          if (mabarInput && (!mabarInput.value || mabarInput.value === 'JAGOAN CATUR')) {
+            mabarInput.value = display.slice(0, 14);
+          }
+        } else {
+          if (nameEl) nameEl.textContent = 'MODE LOKAL (TAMU)';
+          renderAvatarInto(avatarEl, { displayName: 'T', avatarPreset: 'T', photoURL: '' });
+          if (btnAuth) {
+            btnAuth.textContent = 'LOGIN';
+            btnAuth.className = 'comic-btn btn-xs btn-primary';
+          }
+          if (btnOpenProf) btnOpenProf.style.display = 'none';
+          if (btnProfMenu) btnProfMenu.disabled = true;
+          if (btnGlobalChat) btnGlobalChat.disabled = true;
+        }
+
+        const cornerAvatar = document.getElementById('cornerAvatarBtn');
+        if (cornerAvatar) {
+          if (currentUser) {
+            renderAvatarInto(cornerAvatar, userProfile);
+          } else {
+            renderAvatarInto(cornerAvatar, { displayName: 'T', avatarPreset: 'T', photoURL: '' });
+          }
+        }
+      }
+
+      function loadAndSyncUserProfile(user) {
+        const fallbackName = ((user.displayName || (user.email ? user.email.split('@')[0] : 'PEMAIN')) || 'PEMAIN')
+          .trim()
+          .toUpperCase()
+          .slice(0, 14);
+
+        userProfile = {
+          displayName: fallbackName,
+          photoURL: user.photoURL || '',
+          avatarPreset: '♛',
+          bio: '',
+          favoriteRule: 'classic',
+          elo: 1200,
+          wins: 0,
+          draws: 0,
+          losses: 0
+        };
+        syncProfileUI();
+
+        if (!db) return;
+        const profRef = db.ref('users/' + user.uid);
+        profRef.once('value').then((snap) => {
+          if (snap.exists()) {
+            const d = snap.val() || {};
+            userProfile = {
+              displayName: (d.displayName || fallbackName).toUpperCase().slice(0, 14),
+              photoURL: d.photoURL || user.photoURL || '',
+              avatarPreset: d.avatarPreset || '♛',
+              bio: (d.bio || '').slice(0, 90),
+              favoriteRule: d.favoriteRule || 'classic',
+              elo: typeof d.elo === 'number' ? d.elo : 1200,
+              wins: typeof d.wins === 'number' ? d.wins : 0,
+              draws: typeof d.draws === 'number' ? d.draws : 0,
+              losses: typeof d.losses === 'number' ? d.losses : 0
+            };
+          } else {
+            profRef.set({
+              displayName: userProfile.displayName,
+              photoURL: userProfile.photoURL,
+              avatarPreset: userProfile.avatarPreset,
+              bio: '',
+              favoriteRule: 'classic',
+              elo: 1200,
+              wins: 0,
+              draws: 0,
+              losses: 0,
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+          syncProfileUI();
+        }).catch(() => {});
+      }
+
+      function switchAuthTab(mode) {
+        authMode = mode;
+        const tabLogin = document.getElementById('tabAuthLogin');
+        const tabReg = document.getElementById('tabAuthRegister');
+        const wrapName = document.getElementById('wrapAuthName');
+        const btnSubmit = document.getElementById('btnAuthSubmit');
+        setAuthError('');
+
+        if (mode === 'register') {
+          tabReg.classList.add('active');
+          tabLogin.classList.remove('active');
+          wrapName.style.display = 'block';
+          btnSubmit.textContent = 'BUAT AKUN';
+        } else {
+          tabLogin.classList.add('active');
+          tabReg.classList.remove('active');
+          wrapName.style.display = 'none';
+          btnSubmit.textContent = 'MASUK';
+        }
+      }
+
+      function handleGoogleLogin() {
+        if (!auth) {
+          showComicModal('AUTH BELUM SIAP', 'FIREBASE AUTH TIDAK TERSEDIA DI BROWSER INI.');
+          return;
+        }
+        setAuthError('');
+        const provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).then(() => {
+          showScreen('screenMenu');
+        }).catch((err) => {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            auth.signInWithRedirect(provider);
+          } else {
+            setAuthError((err && err.message) ? err.message : 'GAGAL LOGIN GOOGLE.');
+          }
+        });
+      }
+
+      function handleEmailAuthSubmit() {
+        if (!auth) {
+          showComicModal('AUTH BELUM SIAP', 'FIREBASE AUTH TIDAK TERSEDIA DI BROWSER INI.');
+          return;
+        }
+        const email = (document.getElementById('inputAuthEmail').value || '').trim();
+        const pass = document.getElementById('inputAuthPass').value || '';
+        const nick = (document.getElementById('inputAuthName').value || '').trim().toUpperCase().slice(0, 14);
+
+        if (!email || pass.length < 6) {
+          setAuthError('ISI EMAIL VALID DAN PASSWORD MINIMAL 6 KARAKTER.');
+          return;
+        }
+        setAuthError('');
+
+        const btnSubmit = document.getElementById('btnAuthSubmit');
+        btnSubmit.disabled = true;
+
+        const done = () => { btnSubmit.disabled = false; };
+
+        if (authMode === 'register') {
+          auth.createUserWithEmailAndPassword(email, pass).then((cred) => {
+            if (cred.user && nick) {
+              cred.user.updateProfile({ displayName: nick }).catch(() => {});
+              if (db) {
+                db.ref('users/' + cred.user.uid).set({
+                  displayName: nick,
+                  photoURL: '',
+                  avatarPreset: '♛',
+                  updatedAt: Date.now()
+                }).catch(() => {});
+              }
+            }
+            done();
+            showScreen('screenMenu');
+          }).catch((err) => {
+            done();
+            setAuthError((err && err.message) ? err.message : 'GAGAL MENDAFTAR AKUN.');
+          });
+        } else {
+          auth.signInWithEmailAndPassword(email, pass).then(() => {
+            done();
+            showScreen('screenMenu');
+          }).catch((err) => {
+            done();
+            setAuthError((err && err.message) ? err.message : 'EMAIL ATAU PASSWORD SALAH.');
+          });
+        }
+      }
+
+      function logoutAccount() {
+        if (gameMode === 'mabar') {
+          exitGameToMenu();
+        }
+        if (auth && currentUser) {
+          auth.signOut().catch(() => {});
+        }
+        currentUser = null;
+        isLocalGuestSession = false;
+        syncProfileUI();
+        showScreen('screenAuth');
+      }
+
+      function compressImageToDataUrl(file, maxSize, quality) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              let w = img.width;
+              let h = img.height;
+              if (w > h) {
+                if (w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              } else {
+                if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+              }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = String(reader.result || '');
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function openProfileModal() {
+        if (!currentUser) {
+          showComicModal('LOGIN DIPERLUKAN', 'SILAKAN LOGIN DULU UNTUK MENGATUR PROFIL & FOTO.');
+          return;
+        }
+        setProfileError('');
+        document.getElementById('inputProfileName').value = userProfile.displayName || '';
+        document.getElementById('profileEmailMeta').textContent = currentUser.email || 'Akun Terhubung';
+        document.getElementById('statElo').textContent = String(userProfile.elo ?? 1200);
+        document.getElementById('statWins').textContent = String(userProfile.wins ?? 0);
+        document.getElementById('statDraws').textContent = String(userProfile.draws ?? 0);
+        document.getElementById('statLosses').textContent = String(userProfile.losses ?? 0);
+        document.getElementById('inputProfileBio').value = userProfile.bio || '';
+        document.getElementById('selectFavoriteRule').value = userProfile.favoriteRule || 'classic';
+        document.getElementById('inputProfilePhotoFile').value = '';
+        renderAvatarInto(document.getElementById('profilePreviewAvatar'), userProfile);
+        document.querySelectorAll('.avatar-preset-btn').forEach(btn => {
+          btn.classList.toggle('active', !userProfile.photoURL && btn.dataset.preset === userProfile.avatarPreset);
+        });
+        document.getElementById('modalProfile').classList.add('show');
+      }
+
+      function closeProfileModal() {
+        document.getElementById('modalProfile').classList.remove('show');
+      }
+
+      function saveProfileChanges() {
+        if (!currentUser) return;
+        const nextName = (document.getElementById('inputProfileName').value || '').trim().toUpperCase().slice(0, 14) || 'PEMAIN';
+        const nextBio = (document.getElementById('inputProfileBio').value || '').trim().slice(0, 90);
+        const nextFavRule = document.getElementById('selectFavoriteRule').value || 'classic';
+        const fileInput = document.getElementById('inputProfilePhotoFile');
+        const file = fileInput && fileInput.files && fileInput.files[0];
+
+        const commitSave = (photoDataUrl) => {
+          userProfile.displayName = nextName;
+          userProfile.bio = nextBio;
+          userProfile.favoriteRule = nextFavRule;
+          if (photoDataUrl !== undefined) {
+            userProfile.photoURL = photoDataUrl;
+          }
+          syncProfileUI();
+
+          if (currentUser && typeof currentUser.updateProfile === 'function') {
+            currentUser.updateProfile({ displayName: nextName }).catch(() => {});
+          }
+          if (db) {
+            db.ref('users/' + currentUser.uid).update({
+              displayName: userProfile.displayName,
+              photoURL: userProfile.photoURL || '',
+              avatarPreset: userProfile.avatarPreset || '♛',
+              bio: userProfile.bio,
+              favoriteRule: userProfile.favoriteRule,
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+          closeProfileModal();
+        };
+
+        if (file) {
+          compressImageToDataUrl(file, 192, 0.78)
+            .then((compressed) => commitSave(compressed))
+            .catch(() => setProfileError('GAGAL MEMPROSES FOTO PROFIL.'));
+        } else {
+          commitSave(undefined);
+        }
+      }
+
+      function renderChatMessages(listEl, items) {
+        if (!listEl) return;
+        const myUid = currentUser ? currentUser.uid : '';
+        listEl.innerHTML = items.map(msg => {
+          const isMine = myUid && msg.senderUid === myUid;
+          const avatarHtml = msg.senderPhoto
+            ? `<img src="${msg.senderPhoto}" alt="" />`
+            : (msg.senderPreset || getInitials(msg.senderName));
+          const safeName = (msg.senderName || 'PEMAIN').replace(/</g, '&lt;');
+          const safeText = (msg.text || '').replace(/</g, '&lt;');
+          return `<div class="chat-msg ${isMine ? 'mine' : ''}">
+            <div class="chat-msg-head">
+              <span class="chat-msg-avatar">${avatarHtml}</span>
+              <span>${safeName}</span>
+            </div>
+            <div>${safeText}</div>
+          </div>`;
+        }).join('');
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+
+      function openChatModal(scope) {
+        if (!currentUser) {
+          showComicModal('LOGIN DIPERLUKAN', 'FITUR CHAT HANYA TERSEDIA UNTUK AKUN YANG SUDAH LOGIN.');
+          return;
+        }
+        if (!db) {
+          showComicModal('KONEKSI ERROR', 'DATABASE FIREBASE BELUM TERHUBUNG.');
+          return;
+        }
+        if (scope === 'room' && (!currentRoomCode || gameMode !== 'mabar')) {
+          showComicModal('TIDAK DI ROOM', 'CHAT MABAR HANYA AKTIF SAAT BERMAIN MABAR ONLINE.');
+          return;
+        }
+
+        chatScope = scope;
+        const titleEl = document.getElementById('chatModalTitle');
+        const listEl = document.getElementById('chatMessagesList');
+        if (titleEl) {
+          titleEl.textContent = scope === 'room' ? `CHAT ROOM ${currentRoomCode}` : 'CHAT GLOBAL';
+        }
+        if (listEl) listEl.innerHTML = '';
+
+        if (activeChatRef) {
+          try { activeChatRef.off(); } catch (e) {}
+          activeChatRef = null;
+        }
+
+        const path = scope === 'room' ? `rooms/${currentRoomCode}/chat` : 'global_chat';
+        activeChatRef = db.ref(path).limitToLast(40);
+        activeChatRef.on('value', (snap) => {
+          const items = [];
+          snap.forEach(child => {
+            const val = child.val();
+            if (val) items.push(val);
+          });
+          renderChatMessages(listEl, items);
+          if (scope === 'global') {
+            document.getElementById('globalChatDot').style.display = 'none';
+          } else {
+            document.getElementById('roomChatDot').style.display = 'none';
+          }
+        });
+
+        document.getElementById('modalChat').classList.add('show');
+      }
+
+      function closeChatModal() {
+        document.getElementById('modalChat').classList.remove('show');
+        if (activeChatRef) {
+          try { activeChatRef.off(); } catch (e) {}
+          activeChatRef = null;
+        }
+      }
+
+      function sendChatMessage() {
+        if (!currentUser || !db) return;
+        const now = Date.now();
+        if (now - lastChatSendAt < 1200) return;
+
+        const input = document.getElementById('chatInputText');
+        const text = (input.value || '').trim();
+        if (!text) return;
+
+        lastChatSendAt = now;
+        const path = chatScope === 'room' ? `rooms/${currentRoomCode}/chat` : 'global_chat';
+        db.ref(path).push({
+          senderUid: currentUser.uid,
+          senderName: userProfile.displayName || 'PEMAIN',
+          senderPhoto: userProfile.photoURL || '',
+          senderPreset: userProfile.avatarPreset || '♛',
+          text: text.slice(0, 200),
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        }).then(() => {
+          input.value = '';
+        }).catch(() => {});
+      }
+
+      function startGlobalChatNotifier() {
+        if (!db || globalChatPreviewRef) return;
+        globalChatPreviewRef = db.ref('global_chat').limitToLast(1);
+        globalChatPreviewRef.on('child_added', (snap) => {
+          if (!currentUser) return;
+          const key = snap.key;
+          if (!lastGlobalChatKey) {
+            lastGlobalChatKey = key;
+            return;
+          }
+          if (key !== lastGlobalChatKey) {
+            lastGlobalChatKey = key;
+            const modalOpen = document.getElementById('modalChat').classList.contains('show');
+            if (!modalOpen || chatScope !== 'global') {
+              document.getElementById('globalChatDot').style.display = 'inline-block';
+            }
+          }
+        });
+      }
+
+      function bindUIEvents() {
+        document.getElementById('btnGoogleLogin').addEventListener('click', handleGoogleLogin);
+        document.getElementById('tabAuthLogin').addEventListener('click', () => switchAuthTab('login'));
+        document.getElementById('tabAuthRegister').addEventListener('click', () => switchAuthTab('register'));
+        document.getElementById('btnAuthSubmit').addEventListener('click', handleEmailAuthSubmit);
+        document.getElementById('btnSkipAuth').addEventListener('click', () => {
+          isLocalGuestSession = true;
+          syncProfileUI();
+          showScreen('screenMenu');
+        });
+
+        document.getElementById('btnAuthAction').addEventListener('click', () => {
+          if (currentUser) logoutAccount();
+          else showScreen('screenAuth');
+        });
+        document.getElementById('cornerAvatarBtn').addEventListener('click', () => {
+          const viewer = document.getElementById('modalPhotoViewer');
+          const img = document.getElementById('photoViewerImg');
+          if (!viewer || !img) return;
+          if (currentUser && userProfile.photoURL) {
+            img.src = userProfile.photoURL;
+            viewer.classList.add('show');
+          } else {
+            openProfileModal();
+          }
+        });
+        document.getElementById('modalPhotoViewer').addEventListener('click', () => {
+          document.getElementById('modalPhotoViewer').classList.remove('show');
+        });
+        document.getElementById('cornerGearBtn').addEventListener('click', openProfileModal);
+        document.getElementById('btnOpenProfile').addEventListener('click', openProfileModal);
+        document.getElementById('btnOpenProfileMenu').addEventListener('click', openProfileModal);
+        document.getElementById('btnOpenGlobalChat').addEventListener('click', () => openChatModal('global'));
+        document.getElementById('btnOpenRoomChat').addEventListener('click', () => openChatModal('room'));
+
+        document.getElementById('btnRemovePhoto').addEventListener('click', () => {
+          userProfile.photoURL = '';
+          document.getElementById('inputProfilePhotoFile').value = '';
+          renderAvatarInto(document.getElementById('profilePreviewAvatar'), userProfile);
+          document.querySelectorAll('.avatar-preset-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.preset === userProfile.avatarPreset);
+          });
+        });
+        document.getElementById('btnCloseProfile').addEventListener('click', closeProfileModal);
+        document.getElementById('btnSaveProfile').addEventListener('click', saveProfileChanges);
+        document.getElementById('btnLogoutFromProfile').addEventListener('click', () => {
+          closeProfileModal();
+          logoutAccount();
+        });
+        document.querySelectorAll('.avatar-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            userProfile.photoURL = '';
+            userProfile.avatarPreset = btn.dataset.preset || '♛';
+            document.getElementById('inputProfilePhotoFile').value = '';
+            document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderAvatarInto(document.getElementById('profilePreviewAvatar'), userProfile);
+          });
+        });
+
+        document.getElementById('btnCloseChat').addEventListener('click', closeChatModal);
+        document.getElementById('btnSendChat').addEventListener('click', sendChatMessage);
+        document.getElementById('chatSendForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          sendChatMessage();
+        });
+
+        document.getElementById('btnMenu1v1').addEventListener('click', () => showScreen('screenSetup1v1'));
+        document.getElementById('btnMenuMabar').addEventListener('click', () => {
+          if (!currentUser) {
+            showComicModal('LOGIN DIPERLUKAN', 'UNTUK MABAR ONLINE, KAMU HARUS LOGIN AKUN DULU.', [
+              { text: 'KE HALAMAN LOGIN', className: 'btn-primary', onClick: () => showScreen('screenAuth') },
+              { text: 'BATAL', className: 'btn-secondary' }
+            ]);
+            return;
+          }
+          openSetupMabar();
+        });
+        document.getElementById('btnMenuAI').addEventListener('click', () => showScreen('screenSetupAI'));
+
+        document.querySelectorAll('.rule-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectRuleOption(btn.dataset.group, btn.dataset.rule, btn);
+          });
+        });
+
+        document.getElementById('btnStart1v1').addEventListener('click', start1v1Game);
+        document.getElementById('btnBack1v1').addEventListener('click', () => showScreen('screenMenu'));
+
+        document.getElementById('btnCreateRoom').addEventListener('click', createMabarRoom);
+        document.getElementById('btnJoinRoom').addEventListener('click', joinMabarRoom);
+        document.getElementById('btnBackMabar').addEventListener('click', () => showScreen('screenMenu'));
+        document.getElementById('btnCancelRoom').addEventListener('click', cancelMabarRoom);
+
+        document.getElementById('btnAIEasy').addEventListener('click', () => startAIGame('easy'));
+        document.getElementById('btnAIMedium').addEventListener('click', () => startAIGame('medium'));
+        document.getElementById('btnAIHard').addEventListener('click', () => startAIGame('hard'));
+        document.getElementById('btnBackAI').addEventListener('click', () => showScreen('screenMenu'));
+
+        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+        document.getElementById('btnExitGame').addEventListener('click', confirmExitGame);
+
+        document.getElementById('btnHintTop').addEventListener('click', () => requestHint('top'));
+        document.getElementById('btnResignTop').addEventListener('click', () => requestResign('top'));
+        document.getElementById('btnUndoTop').addEventListener('click', () => requestUndo());
+
+        document.getElementById('btnHintBottom').addEventListener('click', () => requestHint('bottom'));
+        document.getElementById('btnResignBottom').addEventListener('click', () => requestResign('bottom'));
+        document.getElementById('btnUndoBottom').addEventListener('click', () => requestUndo());
+
+        document.querySelectorAll('.theme-option').forEach(btn => {
+          btn.addEventListener('click', () => setBoardTheme(btn.dataset.theme, btn));
+        });
+
+        document.getElementById('btnToggleSound').addEventListener('click', (e) => {
+          soundEnabled = !soundEnabled;
+          e.currentTarget.textContent = soundEnabled ? 'SUARA: ON' : 'SUARA: OFF';
+          if (soundEnabled) playSound('move');
+        });
+
+        document.getElementById('btnFlipBoard').addEventListener('click', flipBoardView);
+        document.getElementById('btnModalNewGame').addEventListener('click', resetCurrentGame);
+        document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+
+        document.getElementById('btnAcceptUndo').addEventListener('click', () => respondUndoRequest(true));
+        document.getElementById('btnRejectUndo').addEventListener('click', () => respondUndoRequest(false));
+
+        document.querySelectorAll('.promo-choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const promoPiece = btn.dataset.promo || 'q';
+            const pending = pendingPromotionMove;
+            pendingPromotionMove = null;
+            closePromotionModal();
+            if (pending) {
+              tryExecuteMove(pending.from, pending.to, promoPiece);
+            }
+          });
+        });
+      }
+
+      function bootstrapApp() {
+        bindUIEvents();
+        syncProfileUI();
+        startGlobalChatNotifier();
+
+        let initialAuthChecked = false;
+        showScreen('screenAuth');
+
+        if (auth) {
+          auth.onAuthStateChanged((user) => {
+            currentUser = user || null;
+            if (currentUser) {
+              loadAndSyncUserProfile(currentUser);
+              if (!initialAuthChecked) {
+                initialAuthChecked = true;
+                showScreen('screenAuth');
+              } else if (isLocalGuestSession && gameMode === null) {
+                showScreen('screenMenu');
+              }
+            } else {
+              syncProfileUI();
+              initialAuthChecked = true;
+              if (gameMode === null) {
+                showScreen('screenAuth');
+              }
+            }
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrapApp);
+      } else {
+        bootstrapApp();
+      }
+    })();
+  </script>
+</body>
+</html>
